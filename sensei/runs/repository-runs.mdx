@@ -47,7 +47,7 @@ sensei run "Fix this" --from-failure "pytest tests/test_upload.py -x"
 
 ## How Sensei sets up
 
-Sensei picks an image, setup commands and a test command from the repository, and reports the basis for each choice in the run's timeline.
+Sensei picks an image, setup commands, a test command and the services the tests need from the repository, and reports the basis for each choice in the run's timeline.
 
 | Choice | Where it comes from, in order |
 | --- | --- |
@@ -55,8 +55,11 @@ Sensei picks an image, setup commands and a test command from the repository, an
 | Setup | The package manager files in the repository |
 | Test command | The first test step in a CI workflow, then the default for the language: `pytest`, `npm test`, `go test ./...` or `cargo test` |
 | Lint and format checks | The lint and format steps in a CI workflow, such as `ruff check .`, `npm run lint` or `cargo fmt --check`. Up to three. |
+| Services | The services declared in a CI workflow, the devcontainer or a compose file, such as a database or a cache. Up to 6. |
 
 Override the test command with `--test-command`. In a definition, `check` sets the test command and `image` sets the image.
+
+A `sensei.yaml` file at the root of the repository sets any of these for every run on it, and is used before what Sensei works out. Values and tokens the tests or the setup need are given to the project as settings and secrets. See [Services, settings and secrets](/sensei/runs/services-and-settings).
 
 ## How a change is verified
 
@@ -67,6 +70,8 @@ The tests run before any change, so Sensei knows what already fails. After the c
 | Verified | The tests pass after the change. The summary says how many passed and how many that failed before now pass. |
 | Failed | A test that passed before now fails, or a lint or format check from your CI that passed before now fails |
 | Not verified | No change was made, the tests timed out, the same tests fail before and after, or the repository has no test command |
+
+A run whose tests cannot pass because the project was not given a value they need ends **Failed** before any model call and names the value. See [When a run is missing a value](/sensei/runs/services-and-settings#when-a-run-is-missing-a-value).
 
 If the change edits test files, Sensei restores them to the starting commit before the check and says so on the run. The result is against your original tests. A run whose task is about the tests is told it may edit them, and the same restore applies.
 
@@ -114,6 +119,10 @@ Sensei reads the review comments and the failing checks, adds one commit to the 
 The repository must be connected with a token. Pull requests from forks are refused, because Sensei cannot push to a fork's branch.
 
 Review comments and check output are other people's text. Sensei reads them as review of the code and does not take instructions from them.
+
+## Several changes at once
+
+To hand off several changes to the same repository, start them as one batch. Each is worked alone from the same commit, and the verified changes are tested together before the pull requests open. See [Several changes at once](/sensei/runs/batches).
 
 ## Ask a question
 

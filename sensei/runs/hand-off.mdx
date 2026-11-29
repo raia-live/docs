@@ -105,9 +105,8 @@ When I ask you to hand a task to Sensei, start it with the `run_start` tool of
 Hand off: chores, documentation, a failing build or CI check, a contained
 refactor. The task must stand on its own and have tests that show it worked.
 
-Keep here: work that needs my decisions as it goes, work that depends on
-changes that are not pushed, and tasks whose tests need a database or another
-service.
+Keep here: work that needs my decisions as it goes, and work that depends on
+changes that are not pushed.
 
 For each task:
 1. Push the branch first. A run starts from what is pushed.
@@ -118,7 +117,12 @@ For each task:
 4. When I ask, read it with `run_status`. Show me the verdict, what the run
    was not sure about and the pull request as they are.
 
-No more than 5 runs at once.
+Several tasks on one repository go as one batch: call `batch_start` with
+`repo`, `ref` and `tasks`, one entry for each change. Ask me for a spending
+limit first. Sensei tests the changes together, and each pull request says how
+it fits with the rest.
+
+No more than 20 runs queued or running at once. A batch counts as one.
 ```
 
 ## What comes back
@@ -133,20 +137,20 @@ Each task comes back as a pull request with a verdict.
 
 The pull request is still yours to read and merge. See [Review a run](/sensei/runs/review).
 
-## What a run cannot do today
+## What a run can and cannot do
 
 | Limit | Detail |
 | --- | --- |
-| Services | A run starts no database, cache or other service. Tests that need one fail in the run as they would on a machine without it. |
-| Runs at once | 5 queued or running for an account. A sixth is refused until one finishes. |
+| Services | A run starts the services the repository declares, up to 6, each with 1 CPU and 2 GB of memory. See [Services, settings and secrets](/sensei/runs/services-and-settings). |
+| Runs at once | 20 queued or running for an account, and 12 working at the same moment. The others wait their turn. |
 | A single command | 10 minutes. A test suite that takes longer is cut off. |
-| Tasks together | Each run works alone. Two runs that change the same lines give two pull requests that conflict. |
+| Tasks together | Each run works alone. Two runs that change the same lines give two pull requests that conflict. Started as one [batch](/sensei/runs/batches), the changes are tested together and each pull request says what it collides with. |
 
 ## What it costs
 
 | Way | Cost |
 | --- | --- |
 | An extra session on Sensei | Tokens at the rates on [Usage and cost](/sensei/usage-and-cost#rates) |
-| A run | The same token rates, and $0.005 a minute for its computer. A run stops at its spend limit, $5 unless you set another. |
+| A run | The same token rates, $0.005 a minute for its computer and $0.0025 a minute for each service beside it. A run stops at its spend limit, $5 unless you set another. |
 
 See [Limits and cost](/sensei/runs/limits).

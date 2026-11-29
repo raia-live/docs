@@ -12,7 +12,7 @@ A definition is a YAML or JSON mapping. `sensei check FILE` validates one withou
 | --- | --- | --- | --- |
 | `agent` | string | To save it | The name the agent is run by. Lower-case letters, digits, `-` and `_`, up to 63 characters, starting with a letter or digit. |
 | `description` | string | No | What the agent is for. Cut to 500 characters. |
-| `instructions` | string | Yes, unless `steps` | What Sensei should do, in your words. Up to 20,000 characters. |
+| `instructions` | string | Yes, unless `steps` or `tasks` | What Sensei should do, in your words. Up to 20,000 characters. |
 | `input` | mapping | No | The input fields and their types |
 | `output` | mapping | No | The output fields and their types |
 | `computer` | string | No | `plain` (the default) or `browser` |
@@ -22,8 +22,17 @@ A definition is a YAML or JSON mapping. `sensei check FILE` validates one withou
 | `tools` | list | No | Names of connected tools the agent may call |
 | `ask_first` | list | No | Tool actions that wait for a person |
 | `check` | string | No | A command that decides whether the result is acceptable. One line. |
-| `limit` | mapping | No | Ceilings for one run |
+| `limit` | mapping | No | Ceilings for one run. In a batch, for each task. |
 | `steps` | list | No | Steps to run in place of `instructions` |
+| `services` | mapping | No | Services the repository's tests need. Needs `repo`. |
+| `setup` | string or list | No | Commands run before the work. Needs `repo`. |
+| `env` | mapping | No | Plain values every command reads. Needs `repo`. |
+| `secrets` | list | No | Names of the project's secrets the setup commands may use. Needs `repo`. |
+| `tasks` | list | No | Changes to make to `repo`, each a run of its own. Makes the definition a batch. |
+| `parallel` | integer | No | In a batch: how many tasks work at once, 1 to 10. Defaults to 4. |
+| `together` | boolean | No | In a batch: test the verified changes together. Defaults to `true`. |
+| `deliver` | string | No | In a batch: `each` (the default) or `one` |
+| `total` | mapping | No | In a batch: ceilings for all of the tasks |
 
 A definition is limited to 200,000 bytes.
 
@@ -67,6 +76,48 @@ Values given on the command line with `-i` are strings. They are converted to th
 | `steps` | Steps for each attempt | 60 | 200 |
 
 Each value is a number above zero.
+
+## services, setup, env and secrets
+
+These say what the repository's tests need. They are read the same way as the keys of a repository's `sensei.yaml`, and are used before it. See [Services, settings and secrets](/sensei/runs/services-and-settings).
+
+| Key | Form | Limits |
+| --- | --- | --- |
+| `services` | A name and its image (`postgres: postgres:16`), or a name and a mapping with `image` and any of `env`, `ports`, `command` and `ready` | Up to 6 services, 8 ports and 40 environment variables each. A name is letters, digits, `-` and `_`, starting with a letter. |
+| `setup` | One command, or a list of commands | Up to 20, one line each |
+| `env` | A mapping of names to plain values | Up to 60 |
+| `secrets` | A list of names | Up to 20. Names only: a value is set on the project. |
+
+`services: {}` says the tests need no service, whatever the repository's files declare.
+
+```yaml
+agent: api-change
+repo: acme/api
+instructions: Make the change the input describes.
+input:
+  change: text
+services:
+  postgres: postgres:16
+setup: npm ci
+env:
+  APP_ENV: test
+secrets: [NPM_TOKEN]
+```
+
+## tasks
+
+A definition with `tasks` is a batch: several changes to one repository, each worked alone and then tested together. See [Several changes at once](/sensei/runs/batches).
+
+| Key | Meaning | Default | Limits |
+| --- | --- | --- | --- |
+| `tasks` | One entry for each change, in your words | | 1 to 200, each up to 4,000 characters |
+| `parallel` | How many tasks work at once | 4 | 1 to 10 |
+| `together` | Merge the verified changes and run the tests on the result | `true` | |
+| `deliver` | `each`: a pull request for each verified change. `one`: one pull request holding the changes that fit. | `each` | `one` needs `together: true` |
+| `limit` | What one task may use: `usd`, `minutes`, `steps` | As for a run | As for a run |
+| `total` | What all of the tasks may use: `usd`, `minutes` | The tasks' limits added up | $500 |
+
+A batch needs `repo`. `instructions` are optional in a batch, and are said to every task.
 
 ## ask_first
 
@@ -118,10 +169,17 @@ A step's `agent` can be a path that starts with `./`, `../`, `/` or `~`, or ends
 | Combination | Why |
 | --- | --- |
 | `instructions` with `steps` | A definition does the work itself or runs steps |
+| `tasks` with `steps` | A batch is a list of tasks on one repository. Steps are runs that feed each other. |
+| `tasks` without `repo` | Tasks are changes to one repository |
+| `tasks` with `tools` or `ask_first` | Each task is a change to the repository |
+| `parallel`, `together`, `deliver` or `total` without `tasks` | These are for a batch. `parallel` is also a key of a step with `for_each`. |
+| `deliver: one` with `together: false` | One pull request holds the changes merged together |
+| `services`, `setup`, `env` or `secrets` without `repo` | They say what a repository's tests need. They can also go in the repository's `sensei.yaml`. |
+| A value under `secrets` | `secrets` holds names. The value is set on the project with `sensei secrets set NAME`. |
 | `repo` with `tools`, or with `computer: browser` | An agent that changes a repository works in the repository and runs its tests. Do the other part in a step before it. |
 | `ref` without `repo` | A branch needs a repository |
 | `parallel` without `for_each` | There is nothing to run in parallel |
-| `computer`, `repo`, `ref`, `image`, `tools`, `ask_first` or `check` beside `steps` | These belong on the agent a step runs |
+| `computer`, `repo`, `ref`, `image`, `tools`, `ask_first`, `check`, `services`, `setup`, `env` or `secrets` beside `steps` | These belong on the agent a step runs |
 | A name in `ask_first` that is not in `tools` | The agent could never call it |
 | Steps nested more than 3 deep, or steps that name each other in a circle | |
 | A secret | A key such as `api_key`, `token`, `secret` or `password`, or text that looks like a credential, is refused. Connect the tool on the project. |

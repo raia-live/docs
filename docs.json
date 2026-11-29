@@ -181,6 +181,8 @@
                   "sensei/runs/steps",
                   "sensei/runs/schedules",
                   "sensei/runs/repository-runs",
+                  "sensei/runs/services-and-settings",
+                  "sensei/runs/batches",
                   "sensei/runs/review",
                   "sensei/runs/limits",
                   "sensei/runs/chat-tools",

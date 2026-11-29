@@ -19,6 +19,7 @@ Rates are the same on every plan.
 | Requests answered by a model on your own provider key | The first 1,000 a month are free, then $1 per 1,000. The provider bills the tokens. |
 | A training run for your model | One a month included, then $30 a run |
 | A run's computer | $0.005 a minute while it is up |
+| A service beside a run | $0.0025 a minute for each, while it is up |
 
 A run's model calls are billed like any other calls. Calls the service answered with an error are not billed. An answer the client stopped reading part way is billed for what was generated.
 
@@ -66,7 +67,7 @@ The header shows the start of the billing month and the rates. The page has two 
 | --- | --- |
 | Used this month | What the month drew from your balance: tokens, requests on your provider keys and computer time. Calls that are not billable are left out. |
 | Requests on your keys | Requests answered by a model on your own provider key: how many of the month's 1,000 free ones are used, and after that what the further requests cost at $1 per 1,000 |
-| Computer time | Minutes your runs' computers were up, at $0.005 a minute |
+| Computer time | Minutes your runs' computers were up, at $0.005 a minute, and their services, at $0.0025 a minute each |
 | Tokens | Tokens for the month, with the cached share and the number of calls |
 
 Below them, **By key** shows who or what is spending and **By project** shows which model served the calls.

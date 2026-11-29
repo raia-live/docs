@@ -70,6 +70,29 @@ sensei run TARGET [options]
 
 Press Ctrl-C while following a run to stop following. The run continues on Sensei's side, and `sensei logs <run> --follow` picks it up again.
 
+### sensei batch
+
+```bash
+sensei batch FILE [options]
+sensei batch check RUN
+```
+
+`FILE` has one task on each line. Each task is a run of its own, from the same commit. The changes that verify are tested together, and each gets a pull request that says how it fits with the rest. `sensei batch check RUN` tests a finished batch's changes together again, against the branch as it is now. See [Several changes at once](/sensei/runs/batches).
+
+| Option | Meaning |
+| --- | --- |
+| `-r`, `--repo REPO` | The repository, as a URL or `org/repo`. Defaults to this checkout's origin. |
+| `--ref REF` | Branch or commit every task starts from. Defaults to the default branch. |
+| `-p`, `--parallel N` | How many tasks work at once, 1 to 10. Defaults to 4. |
+| `--deliver each\|one` | `each`: a pull request for each verified change (the default). `one`: one pull request holding the changes that fit. |
+| `--limit USD` | The most one task may cost |
+| `--total USD` | The most the batch may cost. When it is reached, the tasks still working are stopped, none is started, and what verified is kept. |
+| `--minutes N` | The most one task may take |
+| `--no-together` | Do not test the changes together |
+| `--instructions TEXT` | Said once, for every task |
+| `--no-follow` | Start it and print its id |
+| `--json` | Print the run as JSON. Implies `--no-follow`. |
+
 ### sensei pr
 
 ```bash
@@ -135,6 +158,19 @@ Says how a finished run turned out. `--step` names the step that was wrong on a 
 | `sensei tools list` | Lists connected tools |
 | `sensei tools connect NAME --url URL [--secret S] [--header H]` | Connects an MCP server under a name. The secret is prompted for when omitted, stored encrypted and never shown again. The header defaults to `Authorization`. |
 | `sensei tools disconnect NAME` | Forgets a tool and its secret |
+
+## Settings and secrets
+
+What the project gives its runs by name. See [Services, settings and secrets](/sensei/runs/services-and-settings).
+
+| Command | Does |
+| --- | --- |
+| `sensei settings list` | Lists the project's settings with their values, and the names recent runs needed and did not get |
+| `sensei settings set NAME VALUE` | Saves a plain value. Every command of a run reads it, and it is shown. A value that looks like a key or a token is refused. |
+| `sensei settings rm NAME` | Removes a setting |
+| `sensei secrets list` | Lists the project's secrets by name |
+| `sensei secrets set NAME [--value V]` | Saves a secret. The value is prompted for when omitted, or read from standard input when it is piped. It is stored encrypted and never shown again. |
+| `sensei secrets rm NAME` | Removes a secret |
 
 ## Schedules
 
