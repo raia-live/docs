@@ -78,6 +78,30 @@ A batch is a list of tasks on one repository, started in one go. Each task is a 
   </Tab>
 </Tabs>
 
+## Tasks given when it is started
+
+A saved batch does not have to list its tasks. It can name the input field that holds them, and take a new list on every run:
+
+```yaml
+agent: chores
+repo: acme/api
+input:
+  changes: list
+tasks: $input.changes
+parallel: 4
+```
+
+```bash
+sensei push chores.yaml
+sensei run chores --input-file this-week.yaml
+```
+
+`this-week.yaml` holds `changes:` and the list. The field is one field of the batch's own `input`, and it is a `list`. A list given this way is read like a written one: 1 to 200 entries, each text, each up to 4,000 characters. A run with an empty list, or with an entry that is not text, is not started.
+
+## A batch as a step
+
+A batch can be one step of a [run with steps](/sensei/runs/steps#a-batch-as-a-step): one step lists the changes, the batch makes them and checks them together, and a later step reads the pull requests. The step passes the list through the batch's input, as above.
+
 ## Options
 
 | Option | Default | Limits | Meaning |
@@ -142,4 +166,6 @@ In Python, `b.check_again()`. In chat, `batch_check`. A batch started with `toge
 
 A batch counts as one run towards the runs an account may have queued or running, whatever its tasks.
 
-A batch cannot list `tools`, use a browser or have `steps`. Each task is a change to the repository.
+A batch cannot list `tools`, use a browser or have `steps` inside it. Each task is a change to the repository. A batch can be a step of another run; see [A batch as a step](/sensei/runs/steps#a-batch-as-a-step).
+
+A batch that was a step can be checked again once the run it is a step of has finished.
