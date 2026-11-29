@@ -135,6 +135,8 @@ Two things follow from that.
 | A setup command writes the secret into a file, as `npm config set` does | The file stays in the image, so the work's commands can read that file. Use a token that can only do what the setup needs. |
 | The file is one the repository tracks, so the secret ends up in the change | The change is not kept, shown or pushed. The run fails and names the secret. |
 
+What setup installs and what it writes in the repository's folder are in the image. A file it writes under `/tmp` is not: the work starts with an empty `/tmp`.
+
 A value the tests themselves read is a setting. A secret by the same name does not reach them.
 
 ### When a run is missing a value
