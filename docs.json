@@ -235,7 +235,8 @@
                   "sensei/reference/cli",
                   "sensei/reference/definition",
                   "sensei/reference/runs-api",
-                  "sensei/reference/python-sdk"
+                  "sensei/reference/python-sdk",
+                  "sensei/reference/javascript-sdk"
                 ]
               }
             ]

@@ -51,6 +51,21 @@ A definition is a short YAML file your team keeps in a repository. See [Agents](
 
     See the [Python SDK](/sensei/reference/python-sdk).
   </Tab>
+  <Tab title="JavaScript">
+    ```bash
+    npm install @senselab-ai/sensei
+    ```
+
+    ```ts
+    import { Sensei } from "@senselab-ai/sensei";
+
+    const sensei = new Sensei();  // reads SENSEI_API_KEY
+    const r = await sensei.run("refund-requests", { input: { ticket: 48213 } });
+    console.log(r.status, r.output, r.evidence, r.notSure);
+    ```
+
+    See the [JavaScript SDK](/sensei/reference/javascript-sdk).
+  </Tab>
   <Tab title="API">
     ```bash
     curl -X POST https://runs.sense-lab.ai/v1/runs \
