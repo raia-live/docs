@@ -12,6 +12,8 @@ Each run gets a Linux sandbox that no other run uses. It starts empty except for
 
 The container runs with every Linux capability dropped, cannot gain new privileges, and has fixed limits on CPU, memory and the number of processes.
 
+Setup commands you wrote yourself, in `sensei.yaml` or in a definition, may need to install system packages. They run in a computer that has five capabilities for that: `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETUID` and `SETGID`. None of them touches the network or mounts. That computer is saved as an image and switched off, and the work runs in a new computer made from the image, with every capability dropped.
+
 When a run waits for a person, the computer is saved as an image and switched off. It is restored when you answer. An image kept for a waiting run is removed if you stop the run.
 
 ## Repository tokens
@@ -19,6 +21,20 @@ When a run waits for a person, the computer is saved as an image and switched of
 The token you connect a repository with is used in a separate helper container, for the clone and the push. That container is gone before Sensei's container starts. Sensei's commands run in a container that never has the token, and the token is kept out of the clone's git configuration.
 
 Run events are scrubbed before they are stored: the repository token and authorization headers are replaced before a line reaches the timeline.
+
+## Services
+
+A service a run starts, such as a database, is an image from somewhere else, started as it comes. It runs in a sandbox of its own with its own limits on CPU, memory and processes, and it cannot gain new privileges. It is on a network made for this run, which no other run is on, and it has none of the run's storage, so it cannot read the repository. It is destroyed with the run.
+
+## Settings and secrets for runs
+
+A setting is a plain value. It is in the environment of every command of a run, and it is shown on the project and on the run.
+
+A secret is stored encrypted and never returned. It is given to the setup commands of a run that names it, and to nothing else. The work then happens in a new computer where no setup process is running and no command is given the secret. Every value of a secret a run holds is replaced in what the run prints, before the model reads it and before it reaches the timeline.
+
+A file a setup command writes stays in the computer the work runs in. If a setup command writes a secret into a file, the work's commands can read that file. If the file is one the repository tracks, the change is not kept, shown or pushed, and the run fails and names the secret.
+
+See [Services, settings and secrets](/sensei/runs/services-and-settings).
 
 ## Tool secrets
 

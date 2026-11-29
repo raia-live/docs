@@ -13,7 +13,21 @@ Every run has a spend limit, a time limit and a step limit. You can lower them f
 | Steps for each attempt | 60 | 200 |
 | Attempts | 1 | 5 |
 
-A single command in the sandbox can run for up to 10 minutes. The computer has 2 CPUs and 4 GB of memory. An account can have 5 runs queued or running at once, and a sixth is refused until one finishes.
+A single command in the sandbox can run for up to 10 minutes. The computer has 2 CPUs and 4 GB of memory. A service started beside it has 1 CPU and 2 GB.
+
+A batch has a limit for each task and a total for all of them. See [Several changes at once](/sensei/runs/batches#options).
+
+## How many runs at once
+
+| Limit | Value |
+| --- | --- |
+| Runs queued or running for an account | 20. One more is refused until one finishes. A batch counts as one, whatever its tasks. |
+| Runs working at the same moment for an account | 12. The others stay **Queued** until one ends. |
+| Tasks of batches queued or working for an account | 400 |
+
+How many runs work at the same moment also depends on how many computers are free. A run that waits for one is **Queued**, and the wait costs nothing.
+
+When runs are waiting for a computer, the account with the fewest runs working goes first, and among its runs the oldest. A large batch on one account does not hold another account's single run behind it.
 
 ## Set limits
 
@@ -36,16 +50,17 @@ A limit given for one run overrides the definition's. In a run with steps, each 
 
 ## What a run costs
 
-A run draws from the account's balance for two things.
+A run draws from the account's balance for three things.
 
 | Item | Rate |
 | --- | --- |
 | Model calls | The token rates on [Usage and cost](/sensei/usage-and-cost#rates) |
 | Computer time | $0.005 a minute, counted by the second while the computer is up |
+| Services | $0.0025 a minute for each service started beside the run, counted by the second while it is up |
 
-The spend limit counts both. A run that waits for a person holds no computer, so the wait costs nothing.
+The spend limit counts all three. A run that waits for a person holds no computer and no services, so the wait costs nothing.
 
-The run's page shows the cost so far. **Usage & cost** has a **Computer time** figure for the month.
+The run's page shows the cost so far, split into the model, the computer and the services. **Usage & cost** has a **Computer time** figure for the month, which covers computers and services.
 
 ## When a run reaches a limit
 

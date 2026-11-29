@@ -117,6 +117,34 @@ for r in results:
 
 A run that asks a person comes back `waiting`, and the others are not held up by it.
 
+## Several changes to one repository
+
+```python
+b = sensei.batch(
+    "acme/api",
+    ["Move billing to the new logger", "Move checkout to the new logger"],
+    total={"usd": 24},
+)
+b.wait()
+for t in b.tasks:
+    print(t["index"], t["status"], t.get("together"), t.get("pr_url"))
+print(b.pull_requests)
+b.check_again()   # after merging some
+```
+
+`batch` returns at once unless you pass `wait=True`. Its options are `ref`, `instructions`, `parallel`, `together`, `deliver`, `limit`, `total`, `check` and `secrets`. See [Several changes at once](/sensei/runs/batches).
+
+## Settings and secrets
+
+```python
+sensei.settings.set("REPORTS_BUCKET", "reports-test")
+sensei.settings.set("NPM_TOKEN", token, secret=True)
+sensei.settings.list()
+sensei.settings.delete("REPORTS_BUCKET")
+```
+
+See [Services, settings and secrets](/sensei/runs/services-and-settings).
+
 ## Client
 
 `Client` is the HTTP API with nothing added. Every method returns the API's JSON.
@@ -133,10 +161,11 @@ with Client() as client:
 
 | Group | Methods |
 | --- | --- |
-| `client.runs` | `create`, `get`, `list`, `wait`, `events`, `stream`, `answer`, `outcome`, `approve`, `resume`, `cancel` |
+| `client.runs` | `create`, `batch`, `check_again`, `get`, `list`, `wait`, `events`, `stream`, `answer`, `outcome`, `approve`, `resume`, `cancel` |
 | `client.agents` | `list`, `get`, `save`, `check`, `delete`, `forget` |
 | `client.tools` | `list`, `connect`, `disconnect` |
 | `client.repos` | `list`, `connect`, `disconnect` |
+| `client.settings` | `list`, `set`, `delete` |
 | `client.schedules` | `list`, `create`, `update`, `pause`, `resume`, `delete` |
 
 ## Errors

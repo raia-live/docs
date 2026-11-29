@@ -14,6 +14,7 @@ A run is a piece of work you hand to Sensei. The work happens in a sandbox on Se
 | Steps | A definition that runs other agents in order | The output of the last step that ran |
 | A one-off task | A task in your words, with no repository | A written result |
 | A task on a repository | A repository and a task in your words | A change verified against the repository's tests and opened as a pull request, or an answer when the task was a question |
+| Several tasks on a repository | A repository and a list of tasks | A verified change for each task, tested together, with pull requests that say how the changes fit. See [Several changes at once](/sensei/runs/batches). |
 
 A definition is a short YAML file your team keeps in a repository. See [Agents](/sensei/runs/agents).
 
@@ -90,7 +91,7 @@ The strip at the top covers the last 30 days.
 
 The table has a tab for each status, a search box and a repository filter. The **Result** column shows the test suite before and after the change for a repository with tests, and what Sensei said it did otherwise.
 
-**Connections** opens the repositories and tools runs can use. A stored token or secret shows only its last four characters.
+**Connections** opens the repositories and tools runs can use, and the settings and secrets the project gives them. A stored token or tool secret shows only its last four characters. A run's secret is never shown.
 
 ## A run's page
 
@@ -104,4 +105,4 @@ What you can do with a finished or waiting run is covered in [Review a run](/sen
 
 ## Cost
 
-A run draws from the same balance as your other calls: the tokens of its model calls, plus $0.005 for each minute its computer is up. See [Limits and cost](/sensei/runs/limits).
+A run draws from the same balance as your other calls: the tokens of its model calls, plus $0.005 for each minute its computer is up and $0.0025 for each minute a service beside it is up. See [Limits and cost](/sensei/runs/limits).

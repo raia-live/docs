@@ -18,7 +18,7 @@ Every response carries an `x-senselab-request-id` header. Request bodies are JSO
 POST /v1/runs
 ```
 
-The body takes one of four forms.
+The body takes one of five forms.
 
 | Form | Body |
 | --- | --- |
@@ -26,6 +26,7 @@ The body takes one of four forms.
 | A definition | `{"definition": {...}, "input": {...}}`. It is saved under its `agent` name unless you send `"save": false`. |
 | A one-off task | `{"task": "..."}`, with any of `computer`, `tools`, `ask_first`, `output`, `check`, `image` |
 | A task on a repository | `{"repo": "acme/checkout", "task": "..."}` |
+| Several tasks on a repository | `{"repo": "acme/checkout", "tasks": ["...", "..."]}`. See [A batch](#a-batch). |
 
 These fields apply to any form.
 
@@ -64,6 +65,40 @@ curl -X POST https://runs.sense-lab.ai/v1/runs \
   }'
 ```
 
+### A batch
+
+A body with `tasks` starts a batch: each task is a run of its own, and the verified changes are tested together. See [Several changes at once](/sensei/runs/batches).
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `repo` | string | The repository every task changes. Required. |
+| `tasks` | list | One string for each change. 1 to 200. |
+| `base_ref` | string | Branch or commit every task starts from. `ref` is accepted too. |
+| `task` or `instructions` | string | Said once, for every task |
+| `parallel` | integer | How many tasks work at once, 1 to 10. Defaults to 4. |
+| `together` | boolean | Test the verified changes together. Defaults to `true`. |
+| `deliver` | string | `each` (the default) or `one` |
+| `limit` | object | What one task may use, such as `{"usd": 3}`. `budget` is read as `limit` when `limit` is absent. |
+| `total` | object | What all of the tasks may use, such as `{"usd": 24}` |
+| `check`, `image`, `services`, `setup`, `env`, `secrets` | | As in a [definition](/sensei/reference/definition) |
+
+`policy.pr` and `policy.branch` are refused: a batch opens its own pull requests, on branches of its own.
+
+```bash
+curl -X POST https://runs.sense-lab.ai/v1/runs \
+  -H "Authorization: Bearer $SENSEI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "repo": "acme/api",
+    "tasks": ["Move billing to the new logger", "Move checkout to the new logger"],
+    "deliver": "each",
+    "limit": {"usd": 3},
+    "total": {"usd": 24}
+  }'
+```
+
+The response is the batch's run. Each task is a run with `parent_run_id` set to the batch's id.
+
 ## The run object
 
 | Field | Description |
@@ -78,10 +113,10 @@ curl -X POST https://runs.sense-lab.ai/v1/runs \
 | `task` | The task |
 | `budget`, `attempts`, `policy` | What the run was started with |
 | `result` | What the run produced. See below. |
-| `usage` | `calls`, `input_tokens`, `cached_input_tokens`, `output_tokens`, `steps`, `seconds`, `usd`, `tokens_usd`, `computer_usd`, `computer_seconds`, and `models`: the calls answered by each model, such as `{"Sensei": 12}`. A model on your own key appears there when a routing rule sent calls to it. |
+| `usage` | `calls`, `input_tokens`, `cached_input_tokens`, `output_tokens`, `steps`, `seconds`, `usd`, `tokens_usd`, `computer_usd`, `computer_seconds`, `services_usd` and `services_seconds` when the run started a service, and `models`: the calls answered by each model, such as `{"Sensei": 12}`. A model on your own key appears there when a routing rule sent calls to it. |
 | `outcome`, `outcome_note`, `outcome_at` | The verdict a person gave |
-| `error` | Why the run failed or stopped |
-| `parent_run_id`, `step` | On a step of a run with steps |
+| `error` | Why the run failed or stopped. `missing_setting` when the tests need a value the project was not given; the names are in `result.missing`. |
+| `parent_run_id`, `step` | On a step of a run with steps, and on a task of a batch |
 | `schedule_id` | On a run a schedule started |
 | `url` | The run's page on the dashboard |
 | `created_at`, `started_at`, `finished_at` | Timestamps |
@@ -93,6 +128,21 @@ curl -X POST https://runs.sense-lab.ai/v1/runs \
 | Repository | `summary`, `verification`, `diff_stat`, `changed_files`, `patch`, `environment`, `attempts`, and after delivery `branch`, `pr_url` and `delivery`. A question that was answered has `answered: true` and the answer in `summary`. |
 | Agent | `output`, `summary`, `evidence`, `not_sure`, `started_with`, `steps`, `tool_calls`, and `check` when the definition has one |
 | Steps | `steps`, a list of `{id, status, runs, output}`, and `output`, the output of the run |
+| Batch | `kind: "batch"`, `summary`, and `batch`, below |
+
+| `batch` field | Description |
+| --- | --- |
+| `tasks` | One entry for each task: `index`, `task`, `run`, `status`, `summary`, `branch`, `pr_url`, `usd`, `seconds`, and after the check together `together` and `note` |
+| `counts` | `total`, `verified`, `fit`, `working`, `failed`, `pending`, `pull_requests` |
+| `together` | The check of the changes together: its `status`, which tasks were `merged` and which were `left_out`, with why |
+| `parallel`, `deliver`, `limit`, `total` | What the batch was started with |
+| `base_ref`, `base_sha` | The commit every task started from |
+| `round` | 1, and one more each time the batch is checked again |
+| `stopped` | `total` or `minutes`, when a ceiling ended the batch |
+| `pr_url` | With `deliver: one`, the one pull request |
+| `pull_requests_url` | With more than one pull request, a search on the repository that lists them |
+
+A task's `together` is `fits`, `conflicts`, `breaks`, `merged` when the change is already in the branch, or `untested` when the changes merge and the tests on the result did not pass or did not finish.
 
 ## Read runs
 
@@ -139,6 +189,7 @@ The stream sends a keep-alive comment every 15 seconds while nothing happens. It
 | `POST /v1/runs/{id}/approve` | | Pushes the change a run is waiting with |
 | `POST /v1/runs/{id}/resume` | `{"guidance": "..."}` | Starts another attempt on a waiting run |
 | `POST /v1/runs/{id}/cancel` | | Stops a run. Returns `202`. |
+| `POST /v1/runs/{id}/check` | | Tests a finished batch's changes together again, against the branch as it is now. Returns `202`. |
 | `POST /v1/runs/{id}/outcome` | `{"outcome": "right" \| "wrong", "note": "...", "step": "..."}` | Records how a finished run turned out. The response adds `learned_from`, the number of sessions that took the verdict. |
 
 ## Agents
@@ -162,6 +213,16 @@ The stream sends a keep-alive comment every 15 seconds while nothing happens. It
 | `GET /v1/tools` | | Lists connected tools |
 | `POST /v1/tools` | `{"name": "stripe", "url": "https://...", "secret": "...", "header_name": "Authorization"}` | Connects an MCP server. The response lists its `actions`. |
 | `DELETE /v1/tools/{name}` | | Disconnects it |
+
+## Settings and secrets
+
+| Method and path | Body | Does |
+| --- | --- | --- |
+| `GET /v1/settings` | | Lists what the project's runs are given, in `data`: each with `name`, `kind` (`setting` or `secret`), `scope` and `last_used_at`, and `value` for a setting. A secret's value is never returned. `needed` lists the names recent runs needed and did not get. |
+| `PUT /v1/settings/{name}` | `{"value": "...", "secret": false}` | Saves a setting, or a secret with `"secret": true`. `201` when it is new, `200` when it replaced one. |
+| `DELETE /v1/settings/{name}` | | Removes it |
+
+A value saved with a key is for that key's project. See [Services, settings and secrets](/sensei/runs/services-and-settings).
 
 ## Schedules
 
@@ -200,11 +261,17 @@ Errors have this shape:
 | 400 | `invalid_outcome`, `invalid_step` | The outcome is not `right` or `wrong`, or the run has no such step |
 | 400 | `invalid_schedule`, `missing_agent` | The schedule could not be read |
 | 400 | `invalid_token`, `invalid_tool`, `tool_unreachable` | A connection could not be made. Nothing was saved. |
-| 404 | `run_not_found`, `agent_not_found`, `repo_not_found`, `tool_not_found`, `schedule_not_found`, `note_not_found` | There is no such thing on this project |
+| 400 | `invalid_setting` | The name or the value of a setting cannot be saved. The message says why. |
+| 400 | `looks_like_a_secret` | A setting's value looks like a key or a token. Save it as a secret. |
+| 400 | `too_many_settings` | The account has 200 settings and secrets |
+| 404 | `run_not_found`, `agent_not_found`, `repo_not_found`, `tool_not_found`, `schedule_not_found`, `note_not_found`, `setting_not_found` | There is no such thing on this project |
 | 409 | `run_not_waiting`, `nothing_to_approve` | The run is not waiting, or has no change to approve |
 | 409 | `run_not_finished` | An outcome was sent for a run that has not finished |
 | 409 | `agent_in_use` | The agent is a step of another agent |
+| 409 | `not_a_batch`, `batch_not_finished`, `nothing_to_check`, `together_off` | The run cannot be checked again: it is not a batch, it has not finished or is being checked already, it has no verified change left to check, or it was started with `together: false` |
+| 409 | `setting_is_account_wide` | The setting is for the whole account. Remove it on the dashboard. |
 | 413 | `body_too_large`, `definition_too_large` | The body or the definition is too large |
-| 429 | `too_many_runs` | 5 runs are already queued or running |
+| 429 | `too_many_runs` | 20 runs are already queued or running |
+| 429 | `too_many_tasks` | The tasks of your batches queued or working would pass 400 |
 | 429 | `too_many_schedules` | The account has 50 schedules |
 | 503 | `runs_unavailable` | Runs are not available at the moment |

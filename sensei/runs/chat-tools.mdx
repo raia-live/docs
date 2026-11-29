@@ -61,6 +61,10 @@ How you sign in depends on the tool.
 | `run_cancel` | Stops a run |
 | `run_outcome` | Records whether a finished run was right or wrong |
 | `runs_list` | Lists recent runs |
+| `batch_start` | Starts several changes to one repository as one batch: `repo`, `tasks` and, when wanted, `ref`, `instructions`, `parallel`, `together`, `deliver`, `each_usd` and `total_usd`. The server tells the assistant to ask you for a spending limit before a large one. See [Several changes at once](/sensei/runs/batches). |
+| `batch_check` | Tests a finished batch's changes together again, against the branch as it is now |
+| `settings_list` | Lists what the project's runs are given: settings with their values, secrets by name only, and the names recent runs needed and did not get |
+| `setting_set` | Saves a plain setting, such as a region or a bucket name. It does not save secrets. |
 | `agents_list`, `agent_get`, `agent_save` | Lists saved agents with their figures, reads one, saves a definition |
 | `tools_list` | Lists the tools connected on the project |
 | `schedules_list`, `schedule_add`, `schedule_update`, `schedule_remove` | Manages schedules |
@@ -71,7 +75,7 @@ A long run outlives one chat reply. `run_start` returns after about 50 seconds w
 
 ## What stays out of chat
 
-Secrets do not go through chat. Connect a tool or a repository with the `sensei` command or on the dashboard, and never paste a token to a model.
+Secrets do not go through chat. Connect a tool or a repository with the `sensei` command or on the dashboard, save a secret for your runs with `sensei secrets set NAME`, and never paste a token to a model. `setting_set` refuses a value that looks like a key or a token.
 
 Decisions stay with you. The server instructs the assistant to show you a waiting run's action and reason and to ask for your answer. It is told not to answer for you. When a run finishes, the assistant is told to show the output, the evidence and what the run was not sure about as they are.
 
