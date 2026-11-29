@@ -20,6 +20,44 @@ sensei login
 
 `login` asks for your Sensei key and saves it in `~/.config/sensei/config.json`, readable only by you. Create a key under **Access management**.
 
+## Update
+
+```bash
+sensei update
+```
+
+`update` finds what installed the command (uv, pipx or pip), runs that tool's update and says the version it went from and to. Your key and settings in `~/.config/sensei/config.json` are kept.
+
+| Command | What it does |
+| --- | --- |
+| `sensei --version` | Says which version this is. |
+| `sensei update` | Updates to the newest version. |
+| `sensei update --check` | Says whether a newer version is out, and changes nothing. |
+
+Once a day, on a terminal, the command says in one line when a newer version is out. It says nothing in CI or when its output is not a terminal. Set `SENSEI_NO_UPDATE_CHECK=1` to turn it off.
+
+### From version 0.1.0
+
+Version 0.1.0 has no `update` command and no `--version`. If `sensei batch` or `sensei update` answers `No such command`, you have 0.1.0. Update it once with the tool that installed it:
+
+<CodeGroup>
+
+```bash uv
+uv tool upgrade senselab-sensei
+```
+
+```bash pipx
+pipx upgrade senselab-sensei
+```
+
+```bash pip
+pip install --upgrade senselab-sensei
+```
+
+</CodeGroup>
+
+If you installed with the one-line installer from the dashboard, running that line again updates it too. Version 0.2.0 adds `sensei batch`, `sensei settings`, `sensei secrets`, `sensei model`, `sensei eval`, `sensei update` and `sensei --version`.
+
 ## Configuration
 
 | Source | Key | URL of the runs API |
