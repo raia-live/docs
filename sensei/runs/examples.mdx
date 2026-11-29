@@ -1,0 +1,392 @@
+---
+title: "Examples"
+description: "Work teams hand to runs, with the command or the definition for each."
+icon: "lightbulb"
+---
+
+Each example says when it fits, what you write and what comes back. Names such as `acme/api` are placeholders for your own repository, tools and agents.
+
+## Which one fits
+
+| You have | Use | Example |
+| --- | --- | --- |
+| One change to a repository | A task on a repository | [A failing test](#a-failing-test-you-can-reproduce) |
+| A pull request with review comments or a red check | `sensei pr` | [An open pull request](#an-open-pull-request-with-a-red-check) |
+| Tests that need a database or a private package | `sensei.yaml`, settings and secrets | [Tests that need a database](#tests-that-need-a-database-and-a-private-package) |
+| Several changes to one repository | A batch | [A migration, module by module](#a-migration-module-by-module) |
+| Several small changes you want as one pull request | A batch with `deliver: one` | [Dependency updates](#dependency-updates-in-one-pull-request) |
+| A backlog in your coding agent's chat | `batch_start` from chat | [A backlog from your coding agent](#a-backlog-from-your-coding-agent) |
+| The same kind of changes every week, on a new list | A saved batch that takes its tasks as input | [The same chores, a new list](#the-same-chores-on-a-new-list-each-week) |
+| A list that lives in your tracker | Steps with a batch as one step | [From the tracker to pull requests](#from-the-tracker-to-pull-requests-every-monday) |
+| Work in your own tools, with a person approving the risky action | An agent with `ask_first` | [A refund a person approves](#a-refund-a-person-approves) |
+| A page to check on a timetable | An agent with a browser, a check and a schedule | [A live page, every morning](#a-live-page-checked-every-morning) |
+| A question about a codebase | A task that asks | [A question about a repository](#a-question-about-a-repository) |
+
+## Changes to a repository
+
+### A failing test you can reproduce
+
+Let the command run the failure and attach what it printed:
+
+```bash
+sensei run "Fix this" --from-failure "pytest tests/test_upload.py -x"
+```
+
+Sensei runs the tests before the change, makes the change, runs them again on your original test files and opens a pull request.
+
+| What comes back | Where |
+| --- | --- |
+| The verdict: **Verified**, **Failed** or **Not verified** | The run's page and the pull request body |
+| How many tests passed, and how many that failed before now pass | Under the verdict |
+| The lint and format checks from your CI workflow, each with its result | Under the verdict |
+
+A change that breaks a lint check which passed before is **Failed**, and no pull request is opened until you say so. See [Work on a repository](/sensei/runs/repository-runs#how-a-change-is-verified).
+
+### An open pull request with a red check
+
+```bash
+sensei pr 212
+sensei pr 212 "Address the review, and leave the public API as it is"
+```
+
+Sensei reads the review comments and the failing checks, adds one commit to the pull request's branch and says what it did in a comment. It never force pushes.
+
+From chat, with the [runs server added](/sensei/runs/chat-tools):
+
+```
+Have Sensei fix pull request 212 on acme/api.
+```
+
+### Tests that need a database and a private package
+
+A run starts the services the repository declares in its CI workflow, devcontainer or compose file. When you want to say it yourself, put a `sensei.yaml` at the root of the repository:
+
+```yaml
+# sensei.yaml
+image: node:22-bookworm
+services:
+  postgres:
+    image: postgres:16
+    env:
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    ready: pg_isready -U postgres
+  cache: redis:7
+setup:
+  - npm ci
+  - npm run db:migrate
+check: npm test
+env:
+  APP_ENV: test
+secrets: [NPM_TOKEN]
+```
+
+Give the project the values once:
+
+```bash
+sensei secrets set NPM_TOKEN                       # prompted for, used by the setup commands only
+sensei settings set REPORTS_BUCKET reports-test    # a plain value every command reads
+```
+
+Then every run on the repository is set up this way:
+
+```bash
+sensei run "Add an index on orders.created_at and a test for the slow query" --repo acme/api
+```
+
+The tests reach the database at `postgres:5432`. The secret is in the environment of the setup commands and of no command after them. A run that cannot pass because the project was not given a value ends **Failed** before any model call and names the value. See [Services, settings and secrets](/sensei/runs/services-and-settings).
+
+Each service costs $0.0025 a minute while it is up, beside $0.005 a minute for the run's computer.
+
+### A migration, module by module
+
+A migration is the same change in many places. Started as separate runs, the changes are never tested with each other. Started as a batch, they are.
+
+```yaml
+# logger-migration.yaml
+agent: logger-migration
+repo: acme/api
+ref: main
+instructions: Use the logger in lib/log. Keep the public API as it is.
+tasks:
+  - Move billing to the new logger
+  - Move checkout to the new logger
+  - Move invoices to the new logger
+  - Move notifications to the new logger
+  - Move payouts to the new logger
+  - Move refunds to the new logger
+parallel: 4
+deliver: each
+limit: { usd: 3 }
+total: { usd: 15 }
+```
+
+```bash
+sensei run logger-migration.yaml
+```
+
+| Step | What happens |
+| --- | --- |
+| 1 | Every task starts from the same commit of `main`, four at a time |
+| 2 | The changes that verified are merged in the order of the tasks, and the tests run on the result |
+| 3 | Each verified change gets a pull request that says how it did alone, how it fits with the rest and the order to merge in |
+
+A change that collides with another is named with the one it collides with, such as "Conflicts with #412 in billing/format.py. Merge #412 first, then update this one."
+
+After you merge some of them, test the rest against the branch as it is now:
+
+```bash
+sensei batch check <run>
+```
+
+See [Several changes at once](/sensei/runs/batches).
+
+### Dependency updates in one pull request
+
+Small changes that belong together can arrive as one pull request, with a commit for each task.
+
+```text
+Update eslint to the latest 9.x and fix what it reports
+Update vitest to the latest 3.x
+Update typescript to 5.7 and fix the new type errors
+Replace moment with date-fns in src/reports
+```
+
+```bash
+sensei batch updates.txt --repo acme/web --deliver one --limit 3 --total 10
+```
+
+The pull request holds the changes that fit together. A change that was left out is listed in it with the reason, so nothing is dropped without a word.
+
+## From your coding agent
+
+### A backlog from your coding agent
+
+When your coding agent's plan or your machine is full, hand the list over and keep working. With the [runs server added](/sensei/runs/hand-off#set-it-up-once) to Claude Code, Codex or Cursor, push your branch and say:
+
+```
+Hand these to Sensei on acme/api, from my branch, $12 at most:
+1. Remove the unused feature flags in billing/
+2. Add type hints to the public functions in reports/
+3. Replace the deprecated datetime.utcnow() calls
+```
+
+The agent calls `batch_start` and answers with the batch's address. Ask it for the result later:
+
+```
+How did the Sensei batch go?
+```
+
+It reads the batch with `run_status` and shows each task's verdict and pull request as they are. A run starts from what is pushed, so work that is only in your working tree is not part of it.
+
+[Hand work off at your limit](/sensei/runs/hand-off#tell-your-agent-which-tasks-to-hand-off) has the text to put in `AGENTS.md` or `CLAUDE.md` so the agent knows which tasks to hand off.
+
+## Recurring work
+
+### The same chores, on a new list each week
+
+Save the batch once and give it the tasks when you start it. `tasks` names the input field that holds the list.
+
+```yaml
+# chores.yaml
+agent: chores
+repo: acme/api
+instructions: |
+  Keep each change small. Do not change behaviour that has no test.
+input:
+  changes: list
+tasks: $input.changes
+parallel: 4
+limit: { usd: 3 }
+total: { usd: 20 }
+```
+
+```yaml
+# this-week.yaml
+changes:
+  - Remove the unused feature flags in billing/
+  - Add type hints to the public functions in reports/
+  - Replace the deprecated datetime.utcnow() calls
+```
+
+```bash
+sensei push chores.yaml
+sensei run chores --input-file this-week.yaml
+```
+
+A script can build the list and start it:
+
+```python
+from sensei import Sensei
+
+sensei = Sensei()
+r = sensei.start("chores", changes=[
+    "Remove the unused feature flags in billing/",
+    "Add type hints to the public functions in reports/",
+])
+print(r.url)
+```
+
+A run with an empty list, or with an entry that is not text, is not started.
+
+### From the tracker to pull requests, every Monday
+
+Three steps: an agent reads the tracker and lists the changes, a batch makes them and tests them together, and an agent posts the pull requests to the team.
+
+```yaml
+# weekly-chores.yaml
+agent: weekly-chores
+input:
+  label: text
+limit: { usd: 30, minutes: 120 }
+steps:
+  - id: list
+    agent:
+      instructions: |
+        List the open issues with the label given. Write
+        each one as a change a developer could make without
+        asking anything: the files, the behaviour wanted and
+        how to check it. Leave out issues that need a decision.
+      input:
+        label: text
+      output:
+        changes: list
+      tools: [linear]
+    input:
+      label: $input.label
+
+  - id: changes
+    agent:
+      repo: acme/api
+      instructions: |
+        Keep each change small. Do not change behaviour
+        that has no test.
+      input:
+        changes: list
+      tasks: $input.changes
+      parallel: 4
+      limit: { usd: 3 }
+    when: $list.output.changes
+    input:
+      changes: $list.output.changes
+
+  - id: note
+    agent:
+      instructions: |
+        Post one message to #eng-chores: the summary, then
+        each pull request on its own line.
+      input:
+        summary: text
+        pull_requests: list
+      tools: [slack]
+    when: $changes.output.pull_requests
+    input:
+      summary: $changes.output.summary
+      pull_requests: $changes.output.pull_requests
+```
+
+Connect the two tools once, save the definition and put it on a timetable:
+
+```bash
+sensei tools connect linear --url https://mcp.example.com/linear
+sensei tools connect slack --url https://mcp.example.com/slack
+sensei push weekly-chores.yaml
+sensei schedule add weekly-chores "every monday at 09:00" -i label=chore --timezone Europe/Lisbon
+```
+
+| Case | What the run does |
+| --- | --- |
+| The tracker has nothing with the label | `changes` and `note` are skipped. The run ends with the list step's output. |
+| Some changes verify and some do not | The run goes on. `note` posts the summary and the pull requests that were opened. |
+| No change verifies | The batch fails, and so does the run. Nothing is posted. |
+
+The run's `limit` covers all three steps, the batch and its tasks included: $50 and 120 minutes at most. A list that needs more is [started as a batch on its own](#the-same-chores-on-a-new-list-each-week), which may spend up to $500.
+
+The agent that lists the changes has to be one with an `output`. A step that changes a repository cannot be the one that lists them. See [A batch as a step](/sensei/runs/steps#a-batch-as-a-step).
+
+### A live page, checked every morning
+
+An agent with a browser reads a page the way a visitor does. The `check` decides whether its output is acceptable, so the run ends **Verified** or is handed back to the agent to fix.
+
+```yaml
+# pricing-page-check.yaml
+agent: pricing-page-check
+instructions: |
+  Open the pricing page at the URL given and read the name and the monthly
+  price of each plan. Save a screenshot of the page.
+input:
+  url: text
+output:
+  plans: list
+computer: browser
+check: python -c "import json; assert json.load(open('/work/output.json'))['plans']"
+limit: { usd: 1, minutes: 10 }
+```
+
+```bash
+sensei push pricing-page-check.yaml
+sensei schedule add pricing-page-check "every weekday at 08:00" -i url=https://example.com/pricing
+```
+
+`sensei schedule list` shows how the last run went. A schedule that fails to start three times in a row pauses itself and says why.
+
+## Agents in your own tools
+
+### A refund a person approves
+
+An agent acts through the tools you connect. An action listed under `ask_first` waits for a person, with the arguments and one sentence on why the agent thinks it is right.
+
+```yaml
+# refund-requests.yaml
+agent: refund-requests
+description: Decides refund requests from the helpdesk.
+instructions: |
+  Refund when the order arrived late and the amount is under $50.
+  Otherwise hand it to a person.
+input:
+  ticket: number
+output:
+  decision: refunded | handed_over
+  amount?: number
+tools: [zendesk, stripe]
+ask_first: [stripe.refund]
+limit: { usd: 0.50, minutes: 10 }
+```
+
+```bash
+sensei run refund-requests -i ticket=48213
+sensei answer <run> approve
+sensei answer <run> correct "Store credit when they paid with a gift card"
+```
+
+What you write when you correct it is kept and given to every later run of the agent. The computer is saved and switched off while the run waits, so the wait costs nothing. See [Agents](/sensei/runs/agents).
+
+### A question about a repository
+
+A task that asks is answered, and nothing is changed.
+
+```bash
+sensei run "Which services write to the orders table, and from which code paths?" --repo acme/api
+```
+
+Saved, the team runs the same question by name:
+
+```yaml
+# repo-check.yaml
+agent: repo-check
+repo: acme/checkout
+ref: main
+instructions: Give an overview of the repository and its services.
+```
+
+The run ends **Done**, and the answer is the result.
+
+## What each one may spend
+
+| Kind | Default | Ceiling |
+| --- | --- | --- |
+| One run | $5, 30 minutes | $50, 120 minutes |
+| A batch | $5 for each task, and the tasks' limits added up in total | $50 for each task, $500 in total |
+| A run with steps, all of its steps together | $5, 30 minutes | $50, 120 minutes |
+
+See [Limits and cost](/sensei/runs/limits).

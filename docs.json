@@ -177,6 +177,7 @@
                 "icon": "play",
                 "pages": [
                   "sensei/runs/overview",
+                  "sensei/runs/examples",
                   "sensei/runs/agents",
                   "sensei/runs/steps",
                   "sensei/runs/schedules",
