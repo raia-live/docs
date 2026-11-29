@@ -86,6 +86,76 @@ steps:
 
 `parallel` is how many items run at once, from 1 to 10. It defaults to 1. A list can have up to 200 items.
 
+## Steps or a batch
+
+Steps and a [batch](/sensei/runs/batches) do different work, and a batch can be one of the steps.
+
+| | Steps | A batch |
+| --- | --- | --- |
+| What it is for | Agents that run in order and pass results on | Many changes to one repository at once |
+| What one unit is | Any agent | A change to the repository |
+| Where each starts | Where the step before it left off | All from the same commit |
+| What it adds | `when`, `for_each`, values passed between steps | The check that the changes fit together, and the pull requests |
+
+`for_each` over an agent that changes a repository runs the agent once per item. It does not check the changes against each other. For several changes to one repository, use a batch.
+
+## A batch as a step
+
+A step's agent can be a batch. The batch names the input field that holds its tasks, and the step fills that field from an earlier step:
+
+```yaml
+agent: weekly-chores
+input:
+  label: text
+limit: { usd: 30, minutes: 120 }
+steps:
+  - id: list
+    agent: list-chores            # its output has: changes: list
+    input:
+      label: $input.label
+
+  - id: changes
+    agent:
+      repo: acme/api
+      input:
+        changes: list
+      tasks: $input.changes
+      parallel: 4
+    when: $list.output.changes
+    input:
+      changes: $list.output.changes
+
+  - id: note
+    agent: post-note
+    input:
+      pull_requests: $changes.output.pull_requests
+      summary: $changes.output.summary
+```
+
+The step is a batch like one started on its own. Every task starts from the same commit, the verified changes are tested together, and the pull requests say how each change fits with the rest. The step's row on the run's page says how the tasks went and opens the batch.
+
+The list is read when the step starts. It has 1 to 200 entries and each is text. A list with anything else in it fails the step, and the run says which entry. `when: $list.output.changes` skips the step when the list is empty.
+
+The agent that lists the tasks is an agent with an `output`, such as one that reads your tracker with its tools. A step that changes a repository has no output of its own shape, so it cannot be the one that lists them.
+
+### What the batch hands on
+
+| Reference | Reads |
+| --- | --- |
+| `$changes.output.summary` | How it went, in a sentence: "6 of 8 verified. 5 fit together on main at a1b2c3d." |
+| `$changes.output.status` | `verified` or `unverified` (part verified) |
+| `$changes.output.pull_requests` | The pull requests, as a list of addresses |
+| `$changes.output.tasks` | One entry for each task: `index`, `task`, `status`, and where there is one `pr_url`, `together` and `note` |
+| `$changes.output.verified`, `.total`, `.fit` | How many verified, how many there were, and how many fit together |
+
+A batch where no task verified fails, and so does the run. A batch that is part verified does not: the steps after it run, and can read which tasks made it.
+
+### What it may spend
+
+The run's `limit` covers all of its steps, the batch and its tasks included: at most $50 and 120 minutes. The batch's own ceiling is its `total` or what the run has left, whichever is lower, less up to $0.50 kept for the check together. At the batch's ceiling its unfinished tasks stop and what verified is kept and delivered. At the run's limit the whole run stops.
+
+A batch that needs more than a run with steps may spend is started on its own.
+
 ## When a step waits
 
 A step that reaches an `ask_first` action waits the same way any agent run does. The parent shows **Waiting for you** and links to the step. Your answer goes to the step, and the parent carries on from there.

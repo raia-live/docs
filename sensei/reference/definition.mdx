@@ -28,7 +28,7 @@ A definition is a YAML or JSON mapping. `sensei check FILE` validates one withou
 | `setup` | string or list | No | Commands run before the work. Needs `repo`. |
 | `env` | mapping | No | Plain values every command reads. Needs `repo`. |
 | `secrets` | list | No | Names of the project's secrets the setup commands may use. Needs `repo`. |
-| `tasks` | list | No | Changes to make to `repo`, each a run of its own. Makes the definition a batch. |
+| `tasks` | list, or `$input.<field>` | No | Changes to make to `repo`, each a run of its own. Makes the definition a batch. |
 | `parallel` | integer | No | In a batch: how many tasks work at once, 1 to 10. Defaults to 4. |
 | `together` | boolean | No | In a batch: test the verified changes together. Defaults to `true`. |
 | `deliver` | string | No | In a batch: `each` (the default) or `one` |
@@ -110,7 +110,7 @@ A definition with `tasks` is a batch: several changes to one repository, each wo
 
 | Key | Meaning | Default | Limits |
 | --- | --- | --- | --- |
-| `tasks` | One entry for each change, in your words | | 1 to 200, each up to 4,000 characters |
+| `tasks` | One entry for each change, in your words. Or `$input.<field>`: the field of this definition's `input` that holds the list, given when the batch is started. | | 1 to 200, each up to 4,000 characters |
 | `parallel` | How many tasks work at once | 4 | 1 to 10 |
 | `together` | Merge the verified changes and run the tests on the result | `true` | |
 | `deliver` | `each`: a pull request for each verified change. `one`: one pull request holding the changes that fit. | `each` | `one` needs `together: true` |
@@ -118,6 +118,8 @@ A definition with `tasks` is a batch: several changes to one repository, each wo
 | `total` | What all of the tasks may use: `usd`, `minutes` | The tasks' limits added up | $500 |
 
 A batch needs `repo`. `instructions` are optional in a batch, and are said to every task.
+
+With `tasks: $input.changes`, the definition's `input` has `changes: list`. A batch written this way is saved once and run on a new list each time, and it is how a step hands a batch the tasks an earlier step listed. See [A batch as a step](/sensei/runs/steps#a-batch-as-a-step).
 
 ## ask_first
 
@@ -169,7 +171,8 @@ A step's `agent` can be a path that starts with `./`, `../`, `/` or `~`, or ends
 | Combination | Why |
 | --- | --- |
 | `instructions` with `steps` | A definition does the work itself or runs steps |
-| `tasks` with `steps` | A batch is a list of tasks on one repository. Steps are runs that feed each other. |
+| `tasks` with `steps` in one definition | A batch is a list of tasks on one repository. Steps are runs that feed each other. A batch can be the agent of a step. |
+| `tasks: $input.<field>` when `input` does not say the field is a `list` | The field holds the tasks |
 | `tasks` without `repo` | Tasks are changes to one repository |
 | `tasks` with `tools` or `ask_first` | Each task is a change to the repository |
 | `parallel`, `together`, `deliver` or `total` without `tasks` | These are for a batch. `parallel` is also a key of a step with `for_each`. |
