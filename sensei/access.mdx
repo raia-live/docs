@@ -10,6 +10,10 @@ icon: "users"
 
 A key is what a tool sends with each call. Each key names the project its sessions belong to.
 
+<Frame>
+  ![The Keys tab of Access management: a table of keys, each with its project, and the Create key button](/images/sensei/access-keys.png)
+</Frame>
+
 ### Create a key
 
 1. Click **Create key**.
@@ -18,6 +22,10 @@ A key is what a tool sends with each call. Each key names the project its sessio
 4. Copy the key. It is shown once.
 
 Keys start with `amfs_`. After creation the table shows only the start of the key.
+
+<Frame>
+  <img src="/images/sensei/access-create-key.png" alt="The New key dialog, with a name and a project" width="448" />
+</Frame>
 
 ### Manage keys
 
@@ -37,6 +45,10 @@ A key over its limit gets `429` with a `retry-after` header that says how long t
 
 The **Endpoints** tab has the three settings every tool needs, each with a copy button, and a setup guide for Cursor, Claude Code, Codex, the OpenAI SDK, curl and other apps. [Connect your tool](/sensei/connect-your-tool) covers the same steps.
 
+<Frame>
+  ![The Endpoints tab: the base URL, the key and the model name, each with a copy button, and a setup guide for each tool](/images/sensei/access-endpoints.png)
+</Frame>
+
 Under **More options** are three optional settings:
 
 - **Outcomes from your editor** installs the hook. See [Outcomes](/sensei/outcomes#from-your-editor).
@@ -46,6 +58,10 @@ Under **More options** are three optional settings:
 ## Team
 
 People join an account through a team. Create a team on the **Team** tab, open it, and invite people by email as an admin, a developer or a viewer.
+
+<Frame>
+  ![The Team tab of Access management, with the account's teams](/images/sensei/access-team.png)
+</Frame>
 
 An admin or a developer can create a team. Only an admin can delete one, and deleting a team removes its memberships.
 

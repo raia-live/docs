@@ -26,6 +26,10 @@ A definition is a short YAML file your team keeps in a repository. See [Agents](
   <Tab title="Dashboard">
     Open **Runs** and click **New run**. Pick **An agent** to run a saved definition, or **A task** to describe the work. Under **More** you can choose a repository, a branch, a pull request, tools and a browser.
 
+    <Frame>
+      <img src="/images/sensei/runs-new-task.png" alt="The New run dialog for a task, with More opened: the task, the repository, the tools and the browser switch" width="576" />
+    </Frame>
+
     A developer, admin or owner can start runs.
   </Tab>
   <Tab title="Terminal">
@@ -110,9 +114,17 @@ The table has a tab for each status, a search box and a repository filter. The *
 
 **Connections** opens the repositories and tools runs can use, and the settings and secrets the project gives them. A stored token or tool secret shows only its last four characters. A run's secret is never shown.
 
+<Frame>
+  ![The Runs page: four figures for the last 30 days, runs by week, and the table of runs with their standing, result, cost and time](/images/sensei/runs.png)
+</Frame>
+
 ## A run's page
 
 The header has the status, the repository and branch, the start time, duration, cost and attempts. Below it is a timeline of what Sensei did. The rail on the right holds the evidence: tests before and after, the change, and the budget used.
+
+<Frame>
+  ![A finished run's page: the header, the timeline of what Sensei did, and the rail with the verification, the change and the budget](/images/sensei/run-page.png)
+</Frame>
 
 Click the result to read it in full. Long results open with their sections collapsed, and **Expand all** opens them.
 

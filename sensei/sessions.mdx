@@ -20,6 +20,10 @@ Inside a session, a turn is one ask from you and every model call made before th
 
 Four figures sit above the table: **Sessions**, **Calls**, **Nudges** and **Spent this month**. The last one is the metered usage since the start of the billing month and ignores the filters, so it matches **Overview** and **Usage & cost**.
 
+<Frame>
+  ![The Sessions page: four figures above a table with one row per task, its calls, nudges, tokens, cost and outcome](/images/sensei/sessions.png)
+</Frame>
+
 You can search by the first ask or the session id, and filter by project, by the model that served the session, by period and by outcome.
 
 | Outcome tab | Meaning |
@@ -46,6 +50,10 @@ The outcome badge names its source: **you**, **hook**, **CI**, **harness** or **
 Click a row to open the session. **open as page** gives you an address you can share.
 
 The top of the page has the calls, nudges, tokens and cost of the session. The token figure includes the share of input that came from cache. Below that are the outcome of each turn and the **Recalled** card, which lists what Sensei recalled from earlier sessions. See [Learnings](/sensei/learnings).
+
+<Frame>
+  ![A session opened from the list: its calls, tokens and cost, the outcome of each turn, the Recalled card and the calls one by one](/images/sensei/session-detail.png)
+</Frame>
 
 **Call by call** lists every model call, grouped by turn. Each call shows its step in the task, whether the agent had edited anything yet, tokens, latency and the status code. You can filter by status code, by whether a call was nudged, and by a maximum time.
 
