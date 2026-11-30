@@ -56,7 +56,7 @@ pip install --upgrade senselab-sensei
 
 </CodeGroup>
 
-If you installed with the one-line installer from the dashboard, running that line again updates it too. Version 0.2.0 adds `sensei batch`, `sensei settings`, `sensei secrets`, `sensei model`, `sensei eval`, `sensei update` and `sensei --version`.
+If you installed with the one-line installer from the dashboard, running that line again updates it too. Version 0.2.0 adds `sensei batch`, `sensei settings`, `sensei secrets`, `sensei model`, `sensei eval`, `sensei update` and `sensei --version`. Version 0.3.0 adds `sensei say`.
 
 ## Configuration
 
@@ -151,19 +151,22 @@ Fixes an open pull request. Sensei reads the review and the failing checks, adds
 
 A run id can be shortened. The first 8 characters are enough.
 
-### sensei answer, approve, resume, cancel, patch
+### sensei answer, say, approve, resume, cancel, patch
 
 | Command | Does |
 | --- | --- |
 | `sensei answer RUN approve` | Approves the action a run is asking about |
 | `sensei answer RUN correct "TEXT"` | Says what to do instead. The text is kept for the agent's later runs. |
 | `sensei answer RUN reject` | Rejects the action |
+| `sensei say RUN "TEXT"` | Tells a working run something. It reads it between two steps and goes on. From version 0.3.0. |
 | `sensei approve RUN` | Pushes the change a run is waiting with and opens the pull request |
 | `sensei resume RUN [-g TEXT]` | Starts another attempt on a waiting run, with your guidance |
 | `sensei cancel RUN` | Stops a run that is queued, waiting or running |
 | `sensei patch RUN` | Prints the run's change as a patch, for `git apply` |
 
-`answer`, `approve` and `resume` follow the run afterwards. Pass `--no-follow` to return at once.
+`answer`, `approve` and `resume` follow the run afterwards. Pass `--no-follow` to return at once. `say` returns at once; pass `--follow` to follow the run.
+
+`say` is for a run that is working. A waiting run is answered, and a finished one is started again; `say` says which. See [Work on a run together](/sensei/runs/together).
 
 ### sensei outcome
 

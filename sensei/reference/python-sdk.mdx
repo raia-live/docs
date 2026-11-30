@@ -12,7 +12,7 @@ pip install senselab-sensei
 
 It needs Python 3.11 or later. The key comes from `SENSEI_API_KEY`, or from the config file `sensei login` writes.
 
-To update, run `pip install --upgrade senselab-sensei`, or `sensei update` when the command is installed. `sensei.__version__` says which version is installed, from 0.2.0 on. `Batch`, and the settings and secrets below, need 0.2.0 or later.
+To update, run `pip install --upgrade senselab-sensei`, or `sensei update` when the command is installed. `sensei.__version__` says which version is installed, from 0.2.0 on. `Batch`, and the settings and secrets below, need 0.2.0 or later. `say` needs 0.3.0 or later.
 
 ## Run something
 
@@ -86,6 +86,7 @@ These keyword arguments are options of the run. Any other keyword argument is an
 | `wait(timeout=None)` | Waits for the run to settle |
 | `refresh()` | Reads the run again |
 | `answer(decision, text=None, *, wait=True, timeout=None)` | Answers a waiting run with `"approve"`, `"correct"` or `"reject"` |
+| `say(text)` | Tells a working run something. It reads it between two steps and goes on. From version 0.3.0. |
 | `outcome(outcome, *, note=None, step=None)` | Records `"right"` or `"wrong"` |
 | `cancel()` | Stops the run |
 

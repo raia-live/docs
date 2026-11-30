@@ -12,7 +12,7 @@ npm install @senselab-ai/sensei
 
 It needs Node 18 or later. The key comes from `SENSEI_API_KEY`, or from the config file `sensei login` writes.
 
-To update, run `npm install @senselab-ai/sensei@latest`. `VERSION` says which version is installed.
+To update, run `npm install @senselab-ai/sensei@latest`. `VERSION` says which version is installed. `say` needs 0.3.0 or later.
 
 ```ts
 import { VERSION } from "@senselab-ai/sensei";
@@ -100,6 +100,7 @@ For a task of one word, pass `task`: `sensei.run(null, { task: "Summarise" })`.
 | `wait({ timeoutMs })` | Waits for the run to settle |
 | `refresh()` | Reads the run again |
 | `answer(decision, text, { wait, timeoutMs })` | Answers a waiting run with `"approve"`, `"correct"` or `"reject"` |
+| `say(text)` | Tells a working run something. It reads it between two steps and goes on. From version 0.3.0. |
 | `outcome(outcome, { note, step })` | Records `"right"` or `"wrong"` |
 | `cancel()` | Stops the run |
 
