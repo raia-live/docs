@@ -1,0 +1,98 @@
+---
+title: "Work on a run together"
+description: "Tell a working run something, ask someone else to answer it, and share it with a person outside your team."
+icon: "users"
+---
+
+A run is not one person's. Anyone on your team can open it, the timeline names who did what, and a person outside your team can be sent a link to watch it or to answer it.
+
+## Who did what
+
+The timeline names the person behind each thing a person did: who started the run, who approved, corrected or rejected, and who said something to it. It also says where from when that was not the run's page: the terminal, Slack, or a link.
+
+The top of the page shows who has the run open right now.
+
+## Say something to a working run
+
+Under the timeline is a box: **Tell it something while it works**. Use it for a detail the run could not know, a hint, or a change of mind.
+
+Sensei reads what you said between two steps and carries on with it in mind. The run does not stop, and nothing done so far is undone. The timeline shows what you said and marks it once Sensei has read it.
+
+```bash
+sensei say <run> "The staging database is the one called orders_stg"
+```
+
+| Rule | Value |
+| --- | --- |
+| Longest thing said at once | 4,000 characters |
+| Things said and not yet read | 5 |
+
+A run that is waiting is answered instead of told: [approve, correct or reject](/sensei/runs/review). A run that has finished is started again with what you want changed. On a run with steps where several are working at once, say it to the step you mean.
+
+`sensei say` needs version 0.3.0 of the command. Run `sensei update` if it answers `No such command`.
+
+## Ask someone to answer
+
+A waiting run has **Ask someone** beside its question. Pick a person of your team who can answer runs and, if you like, add a note.
+
+They get an email saying what the run is asking, with a link to it. The run's page says who it is waiting for. The run keeps waiting, and you can still answer it yourself.
+
+To ask someone outside your team, choose **Someone outside your team…** and type their address. See [a guest who answers](#a-guest-who-answers).
+
+## The email about a waiting run
+
+When a run has waited a minute, Sensei emails the person it is waiting for: the person it was handed to with **Ask someone**, otherwise whoever started it, otherwise your account's admins. One reminder follows a day later if the run still waits.
+
+Nobody is emailed about a run whose page they have open.
+
+## Share a run
+
+**Share** on a run's page shows the run's address, which your team opens as it is, and makes links for people outside your team. A link needs no account.
+
+| Link | Shows |
+| --- | --- |
+| Progress and result | What the run is doing and how it ended. Not the commands, their output, the change itself, what people said to it, or the cost. |
+| Everything on this page | The whole page as you read it: every command and its output, the change, the cost. Nothing on it can be pressed. |
+
+A link lasts 1, 7 or 30 days, 7 unless you choose. The dialog lists a run's links with how often each was opened, and **Switch off** ends one at once. A run can have 20 links at a time.
+
+The link is shown once, when it is made. Copy it then.
+
+## A guest who answers
+
+**Ask someone** with an address outside your team makes a link for that one address and emails it to them.
+
+The link shows nothing of the run until the guest enters a code sent to that address. After that they read the run as you do, can answer what it asks, and can say something to it while it works.
+
+| Rule | Value |
+| --- | --- |
+| A code is good for | 10 minutes |
+| Tries per code | 5 |
+| A guest stays signed in on that browser for | 30 days |
+
+What a guest does is on the timeline under their address and your name, as the person whose guest they are. What it costs is booked under you. A guest's correction applies to that run; it is kept for the agent's later runs only when someone on your team chooses to keep it.
+
+## A guest asks to join
+
+The page a link opens offers a guest a way to ask to join your team. Your account's admins and owner are emailed, and decide under **Share** on the run, where each request shows whether the address was confirmed with a code or typed in.
+
+## Turn sharing off for your account
+
+An admin or owner can turn off either of two switches in the **Share** dialog.
+
+| Switch | Off means |
+| --- | --- |
+| People outside the account can be sent links | No link can be made, and every link of your account stops opening at once. Turned on again, the ones that have not expired open as before. |
+| A guest asked by name can answer | Guests can still watch through a link. Nobody outside your team can answer or say something. |
+
+Both are on until someone turns them off.
+
+## Who can do what
+
+| | Developer, admin, owner | Other members | Guest with a link | Guest asked by name |
+| --- | --- | --- | --- | --- |
+| Read a run | Yes | Yes | At the link's level | Yes, after the code |
+| Say something | Yes | No | No | Yes |
+| Answer a question | Yes | No | No | Yes |
+| Ask someone, make a link | Yes | No | No | No |
+| Account switches, requests to join | Admin and owner | No | No | No |

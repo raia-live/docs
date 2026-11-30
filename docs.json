@@ -185,6 +185,8 @@
                   "sensei/runs/services-and-settings",
                   "sensei/runs/batches",
                   "sensei/runs/review",
+                  "sensei/runs/together",
+                  "sensei/runs/slack",
                   "sensei/runs/limits",
                   "sensei/runs/models",
                   "sensei/runs/chat-tools",

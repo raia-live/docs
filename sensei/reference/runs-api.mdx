@@ -187,6 +187,7 @@ The stream sends a keep-alive comment every 15 seconds while nothing happens. It
 | Method and path | Body | Does |
 | --- | --- | --- |
 | `POST /v1/runs/{id}/answer` | `{"decision": "approve" \| "correct" \| "reject", "text": "..."}` | Answers a waiting run. `text` is required for `correct`. |
+| `POST /v1/runs/{id}/say` | `{"text": "..."}` | Tells a working run something, up to 4,000 characters. It reads it between two steps and goes on. Returns the run that reads it and the `seq` of what was said. Answers `409` with `run_waiting` when the run waits for an answer, `run_finished` when it has ended, `nothing_working` when no part of it is working just now, and `several_working` when several steps work at once; that last message lists them, so say it to the one you mean. |
 | `POST /v1/runs/{id}/approve` | | Pushes the change a run is waiting with |
 | `POST /v1/runs/{id}/resume` | `{"guidance": "..."}` | Starts another attempt on a waiting run |
 | `POST /v1/runs/{id}/cancel` | | Stops a run. Returns `202`. |
