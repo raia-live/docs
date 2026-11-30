@@ -18,6 +18,8 @@ npm install @senselab-ai/amfs
 
 The package is ESM-only, has no runtime dependencies, and needs Node.js 18 or later for the built-in `fetch`. The package name still carries the project's original name, AMFS (Agent Memory File System); `npm install @senselab-ai/amfs` gets you SenseLab.
 
+If you installed before 30 November 2026 you have 0.3.2 or earlier, where room calls fail with `401`. Update with `npm install @senselab-ai/amfs@latest`, which gets 0.4.5 or later.
+
 ---
 
 ## Two ways to run it
@@ -86,9 +88,10 @@ await adapter.commitOutcomeAsync({
 Pass `causalEntryKeys` on remote commits: the SDK's `ReadTracker` only sees synchronous reads, so it has nothing to credit for entries fetched with `searchAsync` or `readAsync`.
 
 <Note>
-  The SDK does not read `AMFS_HTTP_URL` or `AMFS_API_KEY` on its own. Those
-  variables are honoured by the MCP server and the CLI; in TypeScript, pass the
-  URL and key to `HttpAdapter` yourself, as above.
+  The constructor does not read `AMFS_HTTP_URL` or `AMFS_API_KEY`. Pass the URL
+  and key to `HttpAdapter` yourself, as above, or use
+  `AgentMemory.fromEnv("my-agent")`, which builds the adapter from those two
+  variables and throws when either is missing. `fromEnv` needs 0.4.5 or later.
 </Note>
 
 ---
@@ -461,13 +464,10 @@ console.log(stats.entities); // Record<string, number>
 
 The SDK includes room-based collaboration APIs for multi-agent knowledge sharing and negotiation. These require an `HttpAdapter` connection.
 
-<Warning>
-  In the current release (0.3.2) the room and negotiation helpers below build
-  their own request and do not attach the adapter's API key, so against
-  SenseLab they are rejected with `401`. Until a later release fixes this, use
-  rooms through the [MCP server](/amfs/guides/mcp) or the
-  [REST API](/amfs/guides/http-server).
-</Warning>
+<Note>
+  Rooms and negotiations need 0.4.5 or later. In 0.3.2 these calls left
+  without the API key and SenseLab answered `401`.
+</Note>
 
 ```typescript
 // List rooms available to this agent
@@ -795,13 +795,13 @@ enum OutcomeType {
 Either the memory is on the default in-memory adapter, or you called the synchronous methods over an `HttpAdapter` — they are stubs and never reach the server. Pass `{ adapter: new HttpAdapter({ url, apiKey }) }` and use `adapter.readAsync` / `writeAsync` / `commitOutcomeAsync`. See [Two ways to run it](#two-ways-to-run-it).
 
 **`Error: AMFS API 401`.**
-The API key is missing or wrong. Keys come from **Settings → API Keys** on the dashboard; the SDK does not read `AMFS_API_KEY` from the environment for you.
+The API key is missing or wrong. Keys come from **Settings → API Keys** on the dashboard. The constructor does not read `AMFS_API_KEY` from the environment; `AgentMemory.fromEnv` does.
 
 **`commitOutcomeAsync` moved no confidence.**
 Pass `causalEntryKeys` — the entries the run relied on, as `"entity/key"` strings. The local `ReadTracker` cannot see reads made with the async methods.
 
 **Room calls fail with `401`.**
-Known limitation of 0.3.2 — see the warning under Rooms & Collaboration above. Use the MCP server or the REST API for rooms in the meantime.
+You are on 0.3.2. Update to 0.4.5 or later: `npm install @senselab-ai/amfs@latest`.
 
 ---
 
