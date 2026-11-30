@@ -106,6 +106,8 @@ sensei run TARGET [options]
 
 `--tools`, `--ask-first` and `--browser` cannot be combined with `--repo` or `--pr`.
 
+`--ask`, `--no-pr`, `--dry-run`, `--branch`, `--pr` and `--test-command` hold for a definition file and a saved agent from version 0.2.1. Before it they held for a task in words only, so update first: `sensei update`.
+
 Press Ctrl-C while following a run to stop following. The run continues on Sensei's side, and `sensei logs <run> --follow` picks it up again.
 
 ### sensei batch
