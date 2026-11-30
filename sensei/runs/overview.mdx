@@ -120,6 +120,10 @@ While a run is live you can **Stop** it. A stop ends the run within seconds, inc
 
 What you can do with a finished or waiting run is covered in [Review a run](/sensei/runs/review).
 
+## The model
+
+A run's model calls go through your [routing rules](/sensei/routing/overview), like any other call. With no rules, Sensei does the work. A rule that matches the key a run was started with, or its project, can send the run to a model on your own provider key or to a split. See [Choose the model](/sensei/runs/models).
+
 ## Cost
 
 A run draws from the same balance as your other calls: the tokens of its model calls, plus $0.005 for each minute its computer is up and $0.0025 for each minute a service beside it is up. See [Limits and cost](/sensei/runs/limits).

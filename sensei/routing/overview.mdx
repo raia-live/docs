@@ -21,6 +21,10 @@ Two kinds of call skip the rules. A call that names a provider model directly, s
 
 Every response carries an `x-senselab-route` header, a JSON object that says how the call was routed. Each call on the **Sessions** page has a routing badge.
 
+## Runs follow the same rules
+
+The model calls of a [run](/sensei/runs/overview) are routed like any other call. A rule on **API key** matches the runs started with that key, and a rule on **Project** matches the runs on that project. So you can keep one rule, with a key of its own, for each way you want runs done, such as one key for runs on GPT and another for a split. See [Choose the model](/sensei/runs/models).
+
 ## Learnings on routed calls
 
 Sensei's [Learnings](/sensei/learnings) belong to the project, and the model that answers a call does not change which ones it gets. A call that a rule sends to a model on your own provider key starts with the same Learnings as a call Sensei answers. Its turn gets an outcome and a summary in the same way, and the next turn on the project reads that summary, whichever model serves it. The same holds for a call that names a provider model directly.

@@ -37,6 +37,7 @@ These fields apply to any form.
 | `base_ref` | string | Branch or commit to start from. `ref` is accepted too. |
 | `attempts` | integer | 1 to 5 |
 | `budget` | object | `{"usd": 2, "minutes": 15, "steps": 80}` |
+| `model` | string | Only `Sensei`, the default. Your routing rules decide which model answers a run's calls. See [Choose the model](/sensei/runs/models). |
 | `policy` | object | Delivery options, below |
 
 | `policy` field | Type | Description |
@@ -255,6 +256,7 @@ Errors have this shape:
 | --- | --- | --- |
 | 400 | `invalid_json`, `missing_task`, `task_too_long` | The body could not be used |
 | 400 | `invalid_definition` | The definition is not valid. The message names the place. |
+| 400 | `invalid_model` | The body named a model other than `Sensei`. To use another model, start the run with a key whose [routing rule](/sensei/runs/models) sends it there. |
 | 400 | `invalid_repo`, `invalid_ref`, `invalid_attempts`, `invalid_policy`, `repo_without_tools` | A field of the run is not valid |
 | 400 | `tool_not_connected` | The definition names a tool that is not connected on the project |
 | 400 | `invalid_decision`, `missing_text` | The answer is not `approve`, `correct` or `reject`, or `correct` came without text |

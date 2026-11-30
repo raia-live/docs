@@ -14,9 +14,9 @@ Conditions say which calls the rule applies to. Every condition must hold. A rul
 
 | Condition | Matches on |
 | --- | --- |
-| Project | The project the API key is attached to |
-| API key | The key the call was made with |
-| Editor | Cursor, Claude Code, Codex or something else, read from the call |
+| Project | The project the API key is attached to. For a run, the run's project. |
+| API key | The key the call was made with. For a run, the key it was started with. |
+| Editor | Cursor, Claude Code, Codex or something else, read from the call. A run's calls are something else. |
 | Project data | What the project's traffic may contain, as you declared it: internal, customer or regulated |
 | Task step | The first step of a task, which is the ask with nothing done yet, or the tool loop, which is every step after |
 | Last check | Whether the last test, type check or lint the model ran in this task failed |
