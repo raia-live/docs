@@ -16,6 +16,10 @@ sensei repos connect acme/checkout --token <token>
 
 The token needs to be able to push and open pull requests. It is stored encrypted and shown afterwards only as its last four characters.
 
+<Frame>
+  <img src="/images/sensei/runs-connections.png" alt="Connections on the Runs page: a connected repository with the last four characters of its token, tools, settings and secrets, and Slack" width="512" />
+</Frame>
+
 You can write the repository as an https URL, as `git@host:org/repo`, or as `org/repo` for GitHub.
 
 | Repository | Not connected | Connected with a token |
@@ -49,6 +53,10 @@ sensei run "Fix this" --from-failure "pytest tests/test_upload.py -x"
 
 Sensei picks an image, setup commands, a test command and the services the tests need from the repository, and reports the basis for each choice in the run's timeline.
 
+<Frame>
+  <img src="/images/sensei/run-timeline.png" alt="The start of a run's timeline: the commit cloned, the environment chosen, the services started from the CI workflow, and the tests before any change" width="552" />
+</Frame>
+
 | Choice | Where it comes from, in order |
 | --- | --- |
 | Image | The devcontainer image, the Dockerfile's first `FROM`, a language image chosen from the lockfiles, then a default Python image |
@@ -61,9 +69,17 @@ Override the test command with `--test-command`. In a definition, `check` sets t
 
 A `sensei.yaml` file at the root of the repository sets any of these for every run on it, and is used before what Sensei works out. Values and tokens the tests or the setup need are given to the project as settings and secrets. See [Services, settings and secrets](/sensei/runs/services-and-settings).
 
+<Frame>
+  <img src="/images/sensei/run-environment.png" alt="The Environment card on a run's page: the image, language, test and setup commands, where they were read from, the services and the settings" width="352" />
+</Frame>
+
 ## How a change is verified
 
 The tests run before any change, so Sensei knows what already fails. After the change they run again, on the test files as they were at the start.
+
+<Frame>
+  <img src="/images/sensei/run-verification.png" alt="The Verification card on a run's page: tests passed before and after the change, and the lint check from CI" width="352" />
+</Frame>
 
 | Verdict | When |
 | --- | --- |
@@ -101,6 +117,10 @@ By default Sensei pushes a branch named `sensei/<run id>` and opens a pull reque
 | `--no-pr` | Push the branch and open no pull request |
 | `--dry-run` | Push nothing. The patch is the result. |
 | `--branch <name>` | Use this branch name |
+
+<Frame>
+  <img src="/images/sensei/run-change.png" alt="The Change card on a run's page: the files changed, with buttons to copy or download the patch and to read the diff" width="352" />
+</Frame>
 
 To apply a run's change locally:
 

@@ -23,9 +23,23 @@ A summary carries its outcome. When an earlier session failed, for example by se
 
 Open a session and look at the **Recalled** card. It lists what Sensei knew going in. Click it to see every entry, how many calls of the session carried it, and the full text. The first sessions on a codebase show nothing here, because there is nothing to recall yet.
 
+<Frame>
+  ![The dialog behind the Recalled card: every entry Sensei knew going into the session, by kind](/images/sensei/session-recalled.png)
+</Frame>
+
 The **Learned** column on the **Sessions** page says whether what a session taught was saved. See [Sessions](/sensei/sessions#the-list).
 
+A project's sheet has **What Sensei knows**: the areas of the codebase Sensei has worked in over the last 90 days, and how many things learned from earlier sessions were used again. **Open the map** shows them all. A bigger tile is more work. Green is turns that ended well, amber is mixed, and grey is not verified. Beside the map is what was learned from earlier sessions, with the number of turns that used each.
+
+<Frame>
+  ![The map of what Sensei knows about a project: a tile for each area of the codebase it has worked in, and what it learned from earlier sessions](/images/sensei/project-map.png)
+</Frame>
+
 On **Overview**, the **started with Learnings** figure is the share of turns that had something recalled, and the **Learning loop** card follows Learnings from the session that produced them to the session that used them.
+
+<Frame>
+  ![The Outcomes card on Overview: verified success, cost per success and the share of turns that started with Learnings, by week](/images/sensei/overview-outcomes.png)
+</Frame>
 
 Runs report the same thing. A run's first line says how many Learnings and team corrections it started with.
 

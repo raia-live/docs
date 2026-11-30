@@ -136,6 +136,10 @@ A batch opens its own pull requests, on branches of its own. In the API, `policy
 
 When the tests fail on the merged result, the batch looks for the change that breaks it, leaves that change out and tests the rest again. It runs the tests up to 8 times for this. If it does not find the change in that many, it says the changes merge and that the reason the tests fail was not found.
 
+<Frame>
+  ![The end of a batch's timeline: eight tasks started, their verified changes tested together, and the pull request opened](/images/sensei/run-batch-together.png)
+</Frame>
+
 With one verified change there is nothing to merge, and the batch says the change is the only one.
 
 ## A batch's status
@@ -147,6 +151,10 @@ With one verified change there is nothing to merge, and the batch says the chang
 | Failed | No task verified |
 
 In the Runs list a batch is one row, with how many of its tasks verified. Its page lists every task with its verdict alone, how it fits with the rest, its cost and its pull request. Click a task to open its own run.
+
+<Frame>
+  ![A batch's page: every task with its verdict alone, whether it fits with the rest, its time and its cost](/images/sensei/run-batch.png)
+</Frame>
 
 ## Check again
 

@@ -70,7 +70,7 @@ Start in **Observe**, read the table for a few days, then switch to **Enforce** 
 
 ## Start from a template
 
-**Templates** offers rules to start from. The model names are filled in from your provider keys.
+**Start from a pattern** offers rules to start from. The model names are filled in from your provider keys. Until a provider key is connected, only the two that keep calls on Sensei are offered.
 
 | Template | What it does |
 | --- | --- |
@@ -80,6 +80,10 @@ Start in **Observe**, read the table for a few days, then switch to **Enforce** 
 | Cap a model at $20 a day | Routes to the model until the day's spend on the rule reaches $20, then sends the rest to Sensei |
 | Keep a project on Sensei | Every call from one project stays on Sensei, whatever the rules below say |
 | Regulated data never leaves Sensei | Projects marked as regulated are served by Sensei only |
+
+<Frame>
+  ![The Start from a pattern dialog, with the rules an account without a provider key can start from](/images/sensei/routing-patterns.png)
+</Frame>
 
 [Rules](/sensei/routing/rules) describes every part of a rule.
 
@@ -95,11 +99,19 @@ Start in **Observe**, read the table for a few days, then switch to **Enforce** 
 
 The four figures above the tabs cover the last 7 days: calls the rules saw, the share decided by a rule, rules switched on, and automatic moves.
 
+<Frame>
+  ![The Routing page: Observe and Enforce, four figures, the five tabs and the list of rules ending in Everything else](/images/sensei/routing.png)
+</Frame>
+
 ## Versions
 
 Every save is a new version of the policy, and so is every automatic move. The **Versions** tab lists them with who or what made each one. Restoring an old version creates a new one with the old configuration, for example "Created v12 using the configuration from v9".
 
 ## Settings
+
+<Frame>
+  ![The Settings tab of Routing: project data, notifications, and export, import and API access](/images/sensei/routing-settings.png)
+</Frame>
 
 **Project data** declares what each project's traffic may contain: internal, customer or regulated. A rule with the **Project data** condition reads this. Nothing is inspected.
 
