@@ -186,6 +186,7 @@
                   "sensei/runs/batches",
                   "sensei/runs/review",
                   "sensei/runs/limits",
+                  "sensei/runs/models",
                   "sensei/runs/chat-tools",
                   "sensei/runs/hand-off",
                   "sensei/runs/isolation"
