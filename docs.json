@@ -208,6 +208,7 @@
                 "pages": [
                   "sensei/routing/overview",
                   "sensei/routing/rules",
+                  "sensei/routing/evidence",
                   "sensei/routing/providers"
                 ]
               },

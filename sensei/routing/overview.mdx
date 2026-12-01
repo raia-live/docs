@@ -19,7 +19,7 @@ Routing rules are on every plan. Spend caps on a rule need the Team plan. Only a
 
 Two kinds of call skip the rules. A call that names a provider model directly, such as `openai/gpt-5`, is served by that model. A call with the header `x-senselab-route: direct` is answered by Sensei.
 
-Every response carries an `x-senselab-route` header, a JSON object that says how the call was routed. Each call on the **Sessions** page has a routing badge.
+Every call is recorded with the rule that decided it and the model that answered. A rule's **Evidence** tab compares its models on your own results and opens any task step by step, each call on the **Sessions** page has a routing badge, and every response carries an `x-senselab-route` header. See [Evidence and traces](/sensei/routing/evidence).
 
 ## Runs follow the same rules
 
@@ -91,7 +91,7 @@ Start in **Observe**, read the table for a few days, then switch to **Enforce** 
 
 | Tab | Content |
 | --- | --- |
-| Rules | The ordered list. Reorder rules, switch one on or off, or click one to edit it. |
+| Rules | The ordered list, with each rule's success rate by model and its calls in the last 7 days. Reorder rules, switch one on or off, or click one to edit it and to read its [evidence](/sensei/routing/evidence). |
 | Activity | Automatic moves: ramps, rollbacks, holds and caps, each with the numbers that caused it |
 | Versions | Every save of the policy. You can compare two versions and restore one. |
 | Providers | Your own provider keys. See [Provider keys](/sensei/routing/providers). |
