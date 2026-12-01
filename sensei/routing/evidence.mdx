@@ -14,6 +14,10 @@ Every call is recorded with the rule that decided it and the model that answered
 | A session's calls | The routing badge on each call. See [In a session](#in-a-session). |
 | The response | The `x-senselab-route` header on every call. See [On the response](#on-the-response). |
 
+<Frame>
+  ![The Rules tab with two rules: each rule's route, the success rate of each of its models with the number of verified tasks, and its calls in the last 7 days](/images/sensei/routing-rules-record.png)
+</Frame>
+
 Automatic moves of a split are on the **Activity** tab, each with the numbers that caused it. See [Adapt](/sensei/routing/rules#adapt).
 
 Everyone on the account can read all of this. Only an admin can change a rule.
@@ -21,6 +25,10 @@ Everyone on the account can read all of this. Only an admin can change a rule.
 ## Open a rule's evidence
 
 Open **Routing**, click a rule on the **Rules** tab, and pick **Evidence**. The tab is marked **none yet** while the rule has no results.
+
+<Frame>
+  ![A rule's Evidence tab on the 7-day window: the sentence, the graph from the rule to the two models to how the tasks ended, Models compared and Calls over time](/images/sensei/routing-evidence.png)
+</Frame>
 
 The evidence is for the rule as it is saved, which is the one calls are routed by. While the form holds an edit you have not saved, the tab says which version it shows.
 
@@ -70,6 +78,10 @@ A task is one ask with every call of its tool loop. It is verified when it has a
 
 ### Models compared
 
+<Frame>
+  ![Models compared: for each model its calls and share against the rule's target, success rate with its margin and the 30-day rate, tasks, cost per verified task, spend and latency](/images/sensei/routing-evidence-models.png)
+</Frame>
+
 | Column | Meaning |
 | --- | --- |
 | Calls | Calls the model answered in the window and its share of them. The tick on the bar is the share the rule gives it now. A session keeps the model it first drew, so the two meet over time and not at once. Under it: calls that failed, calls it took after a cap was reached, and calls it took as a fallback. |
@@ -91,6 +103,10 @@ One bar for each 5 minutes on the 1-hour window, each hour on 24 hours, each 6 h
 
 The 25 newest tasks the rule decided calls for, newest first. One row is one task, however many calls its tool loop made.
 
+<Frame>
+  ![Newest tasks: when, the start of the ask, the model that answered, steps, time, cost and the outcome with who gave it](/images/sensei/routing-evidence-tasks.png)
+</Frame>
+
 | Column | Content |
 | --- | --- |
 | When | When its newest call ended |
@@ -110,6 +126,10 @@ On a rule that adapts, the tab ends with the rule's latest ramps, rollbacks and 
 ## A task's trace
 
 Click a task under **Newest tasks**. Its trace opens beside the list, and on a narrow window over it. A task that is still under way grows a step at a time.
+
+<Frame>
+  <img src="/images/sensei/routing-trace.png" alt="A task's trace: the ask and who made the calls, the four figures, the result, and eight steps, each with its model, its place on the task's clock, the command it ran, its time and its cost" width="560" />
+</Frame>
 
 The header has the ask, who made the calls, the project and when it started. **Session** opens the whole session in a new tab. Who made the calls is read from what the client sends: its user agent, or an `x-senselab-client` header. It is the editor's name, **Other editor**, or **Agent or script** for a program nobody reads live, which is what a [run](/sensei/runs/overview) is.
 
@@ -135,9 +155,13 @@ A step shows:
 - Any [nudge](/sensei/sessions#nudges) on the call.
 - Its time and cost.
 
-A step's tools are read from the call that follows it. So the last step of a task under way reads **Called tools; no call has followed yet** until the next call arrives.
+A step's tools are read from the call that follows it. So the last step of a task under way reads **Called tools; no call has followed yet** until the next call arrives. The line stays on a task whose last call asked for tools and was never followed, as on the last step in the picture above.
 
 Click a step to open it.
+
+<Frame>
+  <img src="/images/sensei/routing-trace-step.png" alt="A step opened: Budget, Routed by with the rule's name, Waited, Tokens, Recalled, the start of the reasoning, and the request id" width="519" />
+</Frame>
 
 | Line | Content |
 | --- | --- |
@@ -170,6 +194,10 @@ The full conversation is not part of a trace. See [Privacy](/sensei/privacy) for
 ## In a session
 
 On the **Sessions** page, each call under **Call by call** has a routing badge with the model that answered and why, such as `sensei · default` or `openai/gpt-5 · rule:r-8f2a`. In **Observe**, hovering it also says what the rule would have done.
+
+<Frame>
+  ![Call by call on a session: each call's routing badge names the model that answered and the rule that decided](/images/sensei/session-routing.png)
+</Frame>
 
 The sessions list can be filtered by the model that served the session. See [Sessions](/sensei/sessions).
 
