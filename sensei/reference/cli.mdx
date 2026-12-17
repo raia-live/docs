@@ -14,11 +14,82 @@ uv tool install senselab-sensei
 
 or `pipx install senselab-sensei`. The package needs Python 3.11 or later and installs the command `sensei`.
 
+## Set up and sign in
+
+```bash
+sensei setup
+```
+
+`setup` is one command from nothing to working. It signs you in through the browser, checks that Sensei takes the key, and connects the tools on your machine: Cursor, Claude Code and Codex. It shows what it will change and asks once before it writes. From version 0.6.0.
+
+To sign in and change nothing else, use `sensei login`. To connect the tools with a key you already saved, use `sensei connect`.
+
+### sensei setup
+
+| Option | Meaning |
+| --- | --- |
+| `-y`, `--yes` | Do not ask before writing the tools' settings. Nothing is typed, so an agent can run it. |
+| `--dry-run` | Show what would change. Nothing is written, nobody is signed in and no key is saved. |
+| `-t`, `--tool NAME` | Only this tool: `cursor`, `claude-code` or `codex`. Repeat for more. The default is every tool found on the machine. |
+| `--project DIR` | For Claude Code: the project's directory. Defaults to the one you are in. |
+| `--no-models` | Leave the tools' model settings as they are |
+| `--no-mcp` | Leave Sensei runs out of the tools' chat |
+| `--no-hook` | Leave the editor hook out |
+| `--no-browser` | Print the address to open and open no browser |
+| `--url URL`, `--models-url URL` | A runs API and a model endpoint other than the hosted ones |
+
+The key `setup` uses is `SENSEI_API_KEY` when it is set, then the key you saved, then the one the sign-in makes. A sign-in that has ended, or ends within 14 days, is renewed the same way, and the new key is written to the files `setup` wrote before.
+
+A tool that `setup` points at Sensei's model also gets the editor hook, which tells Sensei how each session turned out from the checks that were run in it. See [Outcomes](/sensei/outcomes#from-your-editor). The hook needs `python3` on your PATH. `~/.local/bin/sensei-hook status` says where it is added, and `~/.local/bin/sensei-hook uninstall` takes it out.
+
+### sensei login
+
 ```bash
 sensei login
 ```
 
-`login` asks for your Sensei key and saves it in `~/.config/sensei/config.json`, readable only by you. Create a key under **Access management**.
+Your browser opens Sensei's page. Sign in or create an account there and click **Connect**. The key Sensei makes for you is saved in `~/.config/sensei/config.json`, readable only by you, and lasts 90 days. It is never shown, and nothing is typed in the terminal. From version 0.6.0. Earlier versions ask for a key.
+
+| Option | Meaning |
+| --- | --- |
+| `--api-key KEY` | Save a key you created under **Access management**, and open no browser |
+| `--no-browser` | Print the address to open and open no browser. Open it in a browser on the same machine. |
+| `--url URL` | A runs API other than the hosted one |
+
+A new sign-in ends the one before it: the key it replaces stops working, and the command says so. A key you pasted, or one from `SENSEI_API_KEY`, is never ended. When a sign-in is near its end, any command says so in one line and names `sensei setup` to renew it.
+
+### sensei connect
+
+```bash
+sensei connect
+```
+
+Points the tools on your machine at Sensei and adds Sensei runs to their chat, with the key you saved. It shows what it will change in each file and asks before it writes. A file you already have is merged and never replaced, and a copy is kept beside it first. From version 0.4.0.
+
+| Tool | Sensei as its model | Sensei runs in its chat |
+| --- | --- | --- |
+| Claude Code | `env` in `.claude/settings.local.json` of the project you are in. Keep that file out of git. | Added through `claude mcp add`, for all your projects |
+| Codex | A provider in `~/.codex/config.toml` and a profile, started with `codex --profile sensei`. Codex reads your key from `SENSELAB_API_KEY`, which you set yourself. | `[mcp_servers.sensei-runs]` in the same file |
+| Cursor | Cursor keeps these settings in the app, so the steps to do there are printed. See [Connect your tool](/sensei/connect-your-tool). | `mcpServers.sensei-runs` in `~/.cursor/mcp.json` |
+
+| Option | Meaning |
+| --- | --- |
+| `-t`, `--tool NAME` | Only this tool: `cursor`, `claude-code` or `codex`. Repeat for more. |
+| `--project DIR` | For Claude Code: the project's directory |
+| `--no-mcp` | Write the model settings only |
+| `--models-url URL` | A model endpoint other than the hosted one |
+| `--dry-run` | Show what would change and write nothing |
+| `-y`, `--yes` | Do not ask first |
+
+Run it again at any time. When everything is as it should be, it changes nothing and says so. When your key changes, run it again and it writes the new key where the old one was.
+
+### sensei join
+
+```bash
+sensei join LINK
+```
+
+`LINK` is the link a teammate sent you. The command opens it in your browser, where you enter your work email, follow the invitation you are sent and sign up. Create a key under **Access management** and paste it when the command asks. `join` saves the key and connects your tools, as `sensei connect` does. `--no-connect` stops after saving the key. The link is sent nowhere but your browser. From version 0.4.0.
 
 ## Update
 
@@ -56,7 +127,7 @@ pip install --upgrade senselab-sensei
 
 </CodeGroup>
 
-If you installed with the one-line installer from the dashboard, running that line again updates it too. Version 0.2.0 adds `sensei batch`, `sensei settings`, `sensei secrets`, `sensei model`, `sensei eval`, `sensei update` and `sensei --version`. Version 0.3.0 adds `sensei say`.
+If you installed with the one-line installer from the dashboard, running that line again updates it too. Version 0.2.0 adds `sensei batch`, `sensei settings`, `sensei secrets`, `sensei model`, `sensei eval`, `sensei update` and `sensei --version`. Version 0.3.0 adds `sensei say`. Version 0.4.0 adds `sensei connect` and `sensei join`. Version 0.5.0 adds `--here`, `--no-computer`, `sensei folder`, `sensei apply` and `sensei continue`. Version 0.6.0 adds `sensei setup` and the sign-in through the browser. Version 0.6.1 adds `sensei follow`, `--test-minutes`, and `--browser` with `--repo`, `--pr` and `--here`.
 
 ## Configuration
 
@@ -87,7 +158,8 @@ sensei run TARGET [options]
 | `--ref REF` | Branch or commit to start from. Defaults to this checkout's branch. |
 | `--tools a,b` | For a task: connected tools it may use |
 | `--ask-first a.b,c` | For a task: tool actions that wait for you |
-| `--browser` | For a task: a computer with a browser |
+| `--browser` | A computer with a browser: headless Chromium, no GPU. With `--repo`, `--pr` or `--here` the browser is put in the project's own computer, so Sensei can open the app it changed. See [A browser beside the code](/sensei/runs/repository-runs#a-browser-beside-the-code). |
+| `--no-computer` | For a task on text you give it, such as source to review or a document: nothing is run, so no computer is started and the answer comes in a call or two. From version 0.5.0. |
 | `--no-save` | For a file: run it without saving it under its name |
 | `-n`, `--attempts N` | Independent attempts, 1 to 5. The best is kept. |
 | `--budget USD` | Spend ceiling for the run |
@@ -100,11 +172,18 @@ sensei run TARGET [options]
 | `--pr N` | Work on this open pull request |
 | `--from-failure CMD` | Run this command locally and attach its failure to the task |
 | `--test-command CMD` | Override the test command Sensei verifies with |
+| `--test-minutes N` | How long one run of the tests may take. The default is 10, and the most is 45. Give the run `--minutes` to match. |
+| `--here` | For a task: send this folder as it is, unpushed and uncommitted work included. The result is a patch, and nothing is pushed. See [Send a folder as it is](/sensei/runs/repository-runs#send-a-folder-as-it-is). |
+| `--folder PATH` | Like `--here`, for another folder |
+| `--include PATH` | With `--here`: send this path although it looks like a secret or is left out by name. Repeat for more. |
+| `--leave-out PATH` | With `--here`: do not send this path. Repeat for more. |
 | `--no-follow` | Start the run and print its id |
 | `-v`, `--verbose` | Show command output as it happens |
 | `--json` | Print the run as JSON. Implies `--no-follow`. |
 
-`--tools`, `--ask-first` and `--browser` cannot be combined with `--repo` or `--pr`.
+`--tools`, `--ask-first` and `--no-computer` cannot be combined with `--repo` or `--pr`. `--browser` and `--no-computer` cannot be combined.
+
+`--browser` with `--repo`, `--pr` or `--here`, and `--test-minutes`, are from version 0.6.1. In a checkout, `--browser` alone starts a task on a computer of its own, as before. Name the repository with `--repo`, or send the folder with `--here`, to get the browser beside the code.
 
 `--ask`, `--no-pr`, `--dry-run`, `--branch`, `--pr` and `--test-command` hold for a definition file and a saved agent from version 0.2.1. Before it they held for a task in words only, so update first: `sensei update`.
 
@@ -141,6 +220,13 @@ sensei pr NUMBER [TASK] [--repo REPO] [--ask] [--dry-run] [--budget USD] [--test
 
 Fixes an open pull request. Sensei reads the review and the failing checks, adds one commit to the pull request's branch and says what it did in a comment. Without `TASK` it fixes what the review and the failing checks say.
 
+### sensei folder, apply
+
+| Command | Does |
+| --- | --- |
+| `sensei folder [PATH] [--include PATH] [--leave-out PATH] [--json]` | Says what `sensei run "..." --here` would send from the folder and what it would leave out. Sends nothing. |
+| `sensei apply RUN [--folder PATH] [--check]` | Takes a run's change into the folder. The change is checked whole first, and nothing changes if it does not fit. `--check` says whether it fits and changes nothing. |
+
 ### sensei runs, logs, show
 
 | Command | Does |
@@ -161,12 +247,33 @@ A run id can be shortened. The first 8 characters are enough.
 | `sensei say RUN "TEXT"` | Tells a working run something. It reads it between two steps and goes on. From version 0.3.0. |
 | `sensei approve RUN` | Pushes the change a run is waiting with and opens the pull request |
 | `sensei resume RUN [-g TEXT]` | Starts another attempt on a waiting run, with your guidance |
+| `sensei continue RUN [--steps N] [--minutes N] [--budget USD] [-g TEXT]` | Goes on with a run that stopped at a limit, from where it stopped. The amounts are how much more the run gets. Only for a run with no repository. From version 0.5.0. |
 | `sensei cancel RUN` | Stops a run that is queued, waiting or running |
 | `sensei patch RUN` | Prints the run's change as a patch, for `git apply` |
 
 `answer`, `approve` and `resume` follow the run afterwards. Pass `--no-follow` to return at once. `say` returns at once; pass `--follow` to follow the run.
 
 `say` is for a run that is working. A waiting run is answered, and a finished one is started again; `say` says which. See [Work on a run together](/sensei/runs/together).
+
+### sensei follow
+
+```bash
+sensei follow RUN "FEEDBACK" [options]
+```
+
+Goes on from a finished run on a repository or a sent folder, with what you say of what it handed back. It is a new run with a budget of its own. It starts from the commit the earlier run started from, with that run's change already in place, and hands back the whole change. See [Go on from a finished run](/sensei/runs/review#go-on-from-a-finished-run). From version 0.6.1.
+
+| Option | Meaning |
+| --- | --- |
+| `-n`, `--attempts N` | Independent attempts, 1 to 5. The best is kept. |
+| `--budget USD` | Spend ceiling for the new run |
+| `--minutes N` | Time ceiling for the new run |
+| `--steps N` | Step ceiling for each attempt |
+| `--folder PATH` | For a run on a sent folder: where the folder is. Defaults to the folder you are in. |
+| `--include PATH`, `--leave-out PATH` | For a run on a sent folder, as for `sensei run --here` |
+| `--no-follow` | Start the run and print its id |
+| `-v`, `--verbose` | Show command output as it happens |
+| `--json` | Print the run as JSON. Implies `--no-follow`. |
 
 ### sensei outcome
 
@@ -175,6 +282,8 @@ sensei outcome RUN right|wrong [--note TEXT] [--step ID]
 ```
 
 Says how a finished run turned out. `--step` names the step that was wrong on a run with steps.
+
+The note of a run marked `wrong` is kept as you wrote it, up to 2,000 characters, and given to later runs of the same agent, repository or folder. See [Say how it turned out](/sensei/runs/review#say-how-it-turned-out).
 
 ## Agents
 
@@ -224,6 +333,41 @@ What the project gives its runs by name. See [Services, settings and secrets](/s
 | `sensei schedule pause ID` | Pauses a schedule |
 | `sensei schedule resume ID` | Resumes it |
 | `sensei schedule remove ID` | Removes it. The agent and its runs stay. |
+
+## Your model
+
+On Team and Enterprise, a project has a model trained on its own sessions. These commands read it and decide on its versions. See [Your model](/sensei/your-model).
+
+| Command | Does |
+| --- | --- |
+| `sensei model [--json]` | Says where the project's model is, in a few sentences |
+| `sensei model versions [--json]` | Lists every version, newest first, with what its check found |
+| `sensei model watch [--until STATES] [--timeout SECONDS] [--interval SECONDS] [--json]` | Follows the model: each change of state and each event as it happens. `--until live,waiting` stops when the model is in one of those states. Without it, it watches until you press Ctrl-C. A `--timeout` that is reached exits with code 1. |
+| `sensei model trial SHARE [-y]` | Tries the version that is waiting on a share of the project's sessions: 5, 10, 25 or 50 percent. `0` stops the trial. |
+| `sensei model promote [-y]` | Makes the version that is waiting live on every key of the project |
+| `sensei model discard [--reason TEXT] [-y]` | Sets the version that is waiting aside. The project's keys are untouched. |
+| `sensei model rollback [-y]` | Goes one step back: to the version before the live one, or to the base model |
+| `sensei model settings [--promotion auto\|review] [--trial-share N] [--emails\|--no-emails] [-y] [--json]` | Shows the model's settings, or changes the ones you name. With `auto`, a version that passes its check goes live by itself. With `review`, it waits for a decision. |
+
+The commands that change something ask first. Pass `-y` to skip the question.
+
+## End-to-end check
+
+`sensei eval` reruns tasks you saved on two versions of your model, in a sandbox, and grades each attempt with your own test command. Only work with a repository and a test command can be checked this way.
+
+| Command | Does |
+| --- | --- |
+| `sensei eval add --run RUN` | Saves a verified run as a task: its repository, the commit it started from, what it was asked and the command that verified it |
+| `sensei eval add --repo REPO --base-commit SHA --ask TEXT --test-command CMD [--name NAME]` | Saves a task you describe. `SHA` is the full commit id. |
+| `sensei eval tasks [--json]` | Lists the project's tasks, and why one was refused |
+| `sensei eval remove TASK` | Removes a task. Checks already run keep their results. |
+| `sensei eval run --limit USD [--a SIDE] [--b SIDE] [--attempts 1\|3] [--wait] [-y] [--json]` | Runs every accepted task on two versions. A side is `base`, `live`, `version` for the version waiting, or a version's id. With neither named, it is the live version against the one waiting. `--limit` is required: the check stops starting attempts when it gets there. |
+| `sensei eval status [CHECK] [--json]` | Says where a check is: attempts done, what it spent, and the reading so far |
+| `sensei eval results [CHECK] [--json]` | Lists each task with what each side did on it, and the run of every attempt |
+| `sensei eval resume [CHECK] [--limit USD]` | Runs the attempts that errored again, and only those, and goes on with the ones that never started |
+| `sensei eval stop [CHECK]` | Stops starting attempts. The ones running finish and are charged. |
+
+A task is tried at its base commit before it is accepted. Its test command must fail there and give the same result twice. Each attempt of a check is a run and is charged as one, and `sensei eval run` shows the estimate first. `CHECK` defaults to the latest check.
 
 ## Exit codes
 

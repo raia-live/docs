@@ -25,7 +25,7 @@ The body takes one of five forms.
 | A saved agent | `{"agent": "refund-requests", "input": {...}}`. Add `"version": 3` to run an older version. |
 | A definition | `{"definition": {...}, "input": {...}}`. It is saved under its `agent` name unless you send `"save": false`. |
 | A one-off task | `{"task": "..."}`, with any of `computer`, `tools`, `ask_first`, `output`, `check`, `image` |
-| A task on a repository | `{"repo": "acme/checkout", "task": "..."}` |
+| A task on a repository | `{"repo": "acme/checkout", "task": "..."}`. Add `"computer": "browser"` for a browser beside the code. `tools` and `ask_first` are refused with `repo`. |
 | Several tasks on a repository | `{"repo": "acme/checkout", "tasks": ["...", "..."]}`. See [A batch](#a-batch). |
 
 These fields apply to any form.
@@ -48,6 +48,7 @@ These fields apply to any form.
 | `branch` | string | Branch name for the change |
 | `pr` | integer | Work on this open pull request. Cannot be combined with `branch`. |
 | `test_command` | string | Override the test command |
+| `test_minutes` | number | How many minutes one run of the tests may take. Above zero. Held to 45 and to the run's own minutes. Without it, 10. |
 | `image` | string | Override the image |
 | `callback_url` | string | An https address to post to when the run waits or finishes |
 
@@ -126,7 +127,7 @@ The response is the batch's run. Each task is a run with `parent_run_id` set to 
 
 | Kind of run | Fields |
 | --- | --- |
-| Repository | `summary`, `verification`, `diff_stat`, `changed_files`, `patch`, `environment`, `attempts`, and after delivery `branch`, `pr_url` and `delivery`. A question that was answered has `answered: true` and the answer in `summary`. |
+| Repository | `summary`, `verification`, `diff_stat`, `changed_files`, `patch`, `environment`, `attempts`, `started_with`, and after delivery `branch`, `pr_url` and `delivery`. A question that was answered has `answered: true` and the answer in `summary`. |
 | Agent | `output`, `summary`, `evidence`, `not_sure`, `started_with`, `steps`, `tool_calls`, and `check` when the definition has one |
 | Steps | `steps`, a list of `{id, status, runs, output}`, and `output`, the output of the run |
 | Batch | `kind: "batch"`, `summary`, and `batch`, below |
@@ -190,9 +191,10 @@ The stream sends a keep-alive comment every 15 seconds while nothing happens. It
 | `POST /v1/runs/{id}/say` | `{"text": "..."}` | Tells a working run something, up to 4,000 characters. It reads it between two steps and goes on. Returns the run that reads it and the `seq` of what was said. Answers `409` with `run_waiting` when the run waits for an answer, `run_finished` when it has ended, `nothing_working` when no part of it is working just now, and `several_working` when several steps work at once; that last message lists them, so say it to the one you mean. |
 | `POST /v1/runs/{id}/approve` | | Pushes the change a run is waiting with |
 | `POST /v1/runs/{id}/resume` | `{"guidance": "..."}` | Starts another attempt on a waiting run |
+| `POST /v1/runs/{id}/follow` | `{"feedback": "...", "budget": {...}, "attempts": 1}` | Starts a new run that goes on from a finished run on a repository, with what you say of what it handed back. `feedback` is required, up to 10,000 characters. The new run starts from the same commit with the earlier change in place, and its `policy.follows` names the run it follows. Where the earlier run opened a pull request, the new run adds a commit to it. Returns `202` with the new run. See [Go on from a finished run](/sensei/runs/review#go-on-from-a-finished-run). |
 | `POST /v1/runs/{id}/cancel` | | Stops a run. Returns `202`. |
 | `POST /v1/runs/{id}/check` | | Tests a finished batch's changes together again, against the branch as it is now. Returns `202`. |
-| `POST /v1/runs/{id}/outcome` | `{"outcome": "right" \| "wrong", "note": "...", "step": "..."}` | Records how a finished run turned out. The response adds `learned_from`, the number of sessions that took the verdict. |
+| `POST /v1/runs/{id}/outcome` | `{"outcome": "right" \| "wrong", "note": "...", "step": "..."}` | Records how a finished run turned out. The response adds `learned_from`, the number of sessions that took the verdict, and `kept_note` when the note of a `wrong` was kept for later runs of the same work. |
 
 ## Agents
 
@@ -260,6 +262,7 @@ Errors have this shape:
 | 400 | `invalid_model` | The body named a model other than `Sensei`. To use another model, start the run with a key whose [routing rule](/sensei/runs/models) sends it there. |
 | 400 | `invalid_repo`, `invalid_ref`, `invalid_attempts`, `invalid_policy`, `repo_without_tools` | A field of the run is not valid |
 | 400 | `tool_not_connected` | The definition names a tool that is not connected on the project |
+| 400 | `missing_feedback` | A follow-up came without `feedback`. Feedback longer than 10,000 characters is `task_too_long`. |
 | 400 | `invalid_decision`, `missing_text` | The answer is not `approve`, `correct` or `reject`, or `correct` came without text |
 | 400 | `invalid_outcome`, `invalid_step` | The outcome is not `right` or `wrong`, or the run has no such step |
 | 400 | `invalid_schedule`, `missing_agent` | The schedule could not be read |
@@ -269,7 +272,9 @@ Errors have this shape:
 | 400 | `too_many_settings` | The account has 200 settings and secrets |
 | 404 | `run_not_found`, `agent_not_found`, `repo_not_found`, `tool_not_found`, `schedule_not_found`, `note_not_found`, `setting_not_found` | There is no such thing on this project |
 | 409 | `run_not_waiting`, `nothing_to_approve` | The run is not waiting, or has no change to approve |
-| 409 | `run_not_finished` | An outcome was sent for a run that has not finished |
+| 409 | `run_not_finished` | An outcome or a follow-up was sent for a run that has not finished |
+| 409 | `cannot_follow` | The run is a batch, a run with steps or a step of one, or it has no repository. A run with no repository that stopped at a limit is continued. |
+| 409 | `follow_from_the_folder` | The run was on a sent folder, which is not kept. Run `sensei follow` in the folder, which sends it again. |
 | 409 | `agent_in_use` | The agent is a step of another agent |
 | 409 | `not_a_batch`, `batch_not_finished`, `nothing_to_check`, `together_off` | The run cannot be checked again: it is not a batch, it has not finished or is being checked already, it has no verified change left to check, or it was started with `together: false` |
 | 409 | `setting_is_account_wide` | The setting is for the whole account. Remove it on the dashboard. |

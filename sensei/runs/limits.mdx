@@ -13,7 +13,7 @@ Every run has a spend limit, a time limit and a step limit. You can lower them f
 | Steps for each attempt | 60 | 200 |
 | Attempts | 1 | 5 |
 
-A single command in the sandbox can run for up to 10 minutes. The computer has 2 CPUs and 4 GB of memory. A service started beside it has 1 CPU and 2 GB.
+A single command in the sandbox can run for up to 10 minutes. On a repository or a sent folder, one run of the tests can be given longer with `--test-minutes`, up to 45 minutes and no more than the run's own time limit. See [How a change is verified](/sensei/runs/repository-runs#how-a-change-is-verified). The computer has 2 CPUs and 4 GB of memory. A service started beside it has 1 CPU and 2 GB.
 
 A batch has a limit for each task and a total for all of them. See [Several changes at once](/sensei/runs/batches#options).
 
@@ -75,6 +75,8 @@ The run's page shows the cost so far, split into the model, the computer and the
 | Credits used up | The run fails with the reason, and new runs are refused until you add credits |
 | The key is over its requests per minute, or the model is busy | The run waits for the time the answer names and asks again. The timeline says so. A call that is still refused after 5 minutes of waiting ends the run. |
 
-A run that a limit ended shows **Stopped at budget**, and its work so far stays on the page. Start it again with a higher limit, or use **Try again** and give it a hint.
+A run that a limit ended shows **Stopped at budget**, and its work so far stays on the page. Start it again with a higher limit, or use **Try again** and give it a hint. A run with no change, such as a review or an answer, keeps its summary whole up to 20,000 characters, also when a limit ended it.
+
+To go on from what a finished run on a repository or a folder handed back, see [Go on from a finished run](/sensei/runs/review#go-on-from-a-finished-run).
 
 A stop you ask for does cut the command in flight. See [Stop a run](/sensei/runs/review#stop-a-run).

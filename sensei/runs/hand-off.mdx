@@ -91,7 +91,7 @@ Hand this to Sensei: remove the unused feature flags in billing/. Start from my 
 The agent calls `run_start` with the repository, the branch and the task. It answers with the run's address and goes back to what it was doing. Ask it for the result later, or open **Runs** on the dashboard.
 
 <Note>
-A run starts from what is pushed. Work that is only in your working tree is not part of it.
+A run started from chat starts from what is pushed. Work that is only in your working tree is not part of it. From a terminal, `sensei run "..." --here` sends the folder as it is. See [Send a folder as it is](/sensei/runs/repository-runs#send-a-folder-as-it-is).
 </Note>
 
 ### Tell your agent which tasks to hand off
@@ -145,7 +145,7 @@ The pull request is still yours to read and merge. See [Review a run](/sensei/ru
 | --- | --- |
 | Services | A run starts the services the repository declares, up to 6, each with 1 CPU and 2 GB of memory. See [Services, settings and secrets](/sensei/runs/services-and-settings). |
 | Runs at once | 20 queued or running for an account, and 12 working at the same moment. The others wait their turn. |
-| A single command | 10 minutes. A test suite that takes longer is cut off. |
+| A single command | 10 minutes. A test suite that takes longer is cut off, unless the run gives its tests longer: `--test-minutes`, up to 45. |
 | Tasks together | Each run works alone. Two runs that change the same lines give two pull requests that conflict. Started as one [batch](/sensei/runs/batches), the changes are tested together and each pull request says what it collides with. |
 
 ## What it costs

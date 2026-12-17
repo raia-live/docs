@@ -51,6 +51,31 @@ sensei cancel <run>                        # drop it
 
 On a waiting run, Sensei starts another attempt on the same repository and task from the same commit, and reads your guidance first. The earlier attempts stay on the page. On a finished run, Sensei starts a new run of the same task on the same branch, and the finished run stays as it is.
 
+## Go on from a finished run
+
+When a finished run on a repository or a sent folder is nearly right, say what to change and let Sensei go on from it. From version 0.6.1:
+
+```bash
+sensei follow <run> "Keep the retry, and stop logging the token"
+```
+
+This starts a new run with a budget of its own. It begins at the commit the earlier run started from, with that run's change already applied and left uncommitted, and it is told the earlier task, what the earlier run said and what you say now. What it hands back is the whole change, not a change on top of the earlier one.
+
+| The run you follow | What the new run does |
+| --- | --- |
+| Opened a pull request | Adds a commit to that pull request |
+| Was a dry run, or waited with `--ask` | The same again: it keeps those, the test command, `--test-minutes`, the image and the browser |
+| Was on a sent folder | Run `sensei follow` in the folder. The folder is sent again as it is now, with the earlier change applied by `sensei apply` or without it. |
+
+A follow-up is a new run, so setup runs again. What it saves is redoing the work. Your words can be up to 10,000 characters.
+
+| Kind of run | How to go on |
+| --- | --- |
+| A finished run on a repository or a folder | `sensei follow` |
+| A run with no repository that stopped at a limit | `sensei continue <run>`, which goes on in the same computer |
+| A waiting run | `sensei resume <run> --guidance "..."` |
+| A batch, a run with steps, or one of its steps | Start it again with what you want changed |
+
 ## Stop a run
 
 Click **Stop** on the run's page, or:
@@ -77,6 +102,14 @@ sensei outcome <run> wrong --note "The ticket was reopened"
 ```
 
 Some outcomes are recorded for you. A repository run whose change was verified is recorded as a success, and one that broke a passing test or a passing lint check as a failure. An agent run records the result of its `check` the same way. A run that ended **Not verified** or **Done** records nothing until you mark it.
+
+### What a note does
+
+The note of a run you mark **Wrong** is kept as you wrote it, up to 2,000 characters. Every later run of the same work starts with it: runs of the same agent, runs on the same repository, or runs on the same folder. A folder sent from a checkout of a repository counts as that repository, and a folder with no remote goes by its name. A one-off task with no agent, repository or folder keeps none: no later run is the same work. Such a run says so in its first line, as `started with 1 correction from your team`.
+
+Marking the run again replaces the note. Marking it **Right**, or **Wrong** with no note, takes it back. On an agent's page the note is listed under **Kept for next time**, where you can remove it.
+
+A **Wrong** also lowers the standing of the [Learnings](/sensei/learnings) the run started with. It does not lower one that came from what a person said of an earlier run.
 
 ## Read the result
 
