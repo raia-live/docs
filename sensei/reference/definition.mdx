@@ -15,7 +15,7 @@ A definition is a YAML or JSON mapping. `sensei check FILE` validates one withou
 | `instructions` | string | Yes, unless `steps` or `tasks` | What Sensei should do, in your words. Up to 20,000 characters. |
 | `input` | mapping | No | The input fields and their types |
 | `output` | mapping | No | The output fields and their types |
-| `computer` | string | No | `plain` (the default) or `browser` |
+| `computer` | string | No | `plain` (the default) or `browser`. With `repo`, the browser is installed in the repository's own computer. |
 | `repo` | string | No | The repository the agent works on, as a URL or `org/repo` |
 | `ref` | string | No | Branch or commit to start from. Needs `repo`. |
 | `image` | string | No | The container image to work in |
@@ -179,7 +179,7 @@ A step's `agent` can be a path that starts with `./`, `../`, `/` or `~`, or ends
 | `deliver: one` with `together: false` | One pull request holds the changes merged together |
 | `services`, `setup`, `env` or `secrets` without `repo` | They say what a repository's tests need. They can also go in the repository's `sensei.yaml`. |
 | A value under `secrets` | `secrets` holds names. The value is set on the project with `sensei secrets set NAME`. |
-| `repo` with `tools`, or with `computer: browser` | An agent that changes a repository works in the repository and runs its tests. Do the other part in a step before it. |
+| `repo` with `tools` | An agent that changes a repository works in the repository and runs its tests. Do the other part in a step before it. `repo` with `computer: browser` is accepted. |
 | `ref` without `repo` | A branch needs a repository |
 | `parallel` without `for_each` | There is nothing to run in parallel |
 | `computer`, `repo`, `ref`, `image`, `tools`, `ask_first`, `check`, `services`, `setup`, `env` or `secrets` beside `steps` | These belong on the agent a step runs |

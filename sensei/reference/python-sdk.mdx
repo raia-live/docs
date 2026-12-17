@@ -164,12 +164,14 @@ with Client() as client:
 
 | Group | Methods |
 | --- | --- |
-| `client.runs` | `create`, `batch`, `check_again`, `get`, `list`, `wait`, `events`, `stream`, `answer`, `outcome`, `approve`, `resume`, `cancel` |
+| `client.runs` | `create`, `batch`, `check_again`, `get`, `list`, `wait`, `events`, `stream`, `answer`, `outcome`, `approve`, `resume`, `follow`, `cancel` |
 | `client.agents` | `list`, `get`, `save`, `check`, `delete`, `forget` |
 | `client.tools` | `list`, `connect`, `disconnect` |
 | `client.repos` | `list`, `connect`, `disconnect` |
 | `client.settings` | `list`, `set`, `delete` |
 | `client.schedules` | `list`, `create`, `update`, `pause`, `resume`, `delete` |
+
+`client.runs.follow(run_id, feedback, budget=None, attempts=None)` starts a run that goes on from a finished run on a repository. From version 0.6.1. See [Go on from a finished run](/sensei/runs/review#go-on-from-a-finished-run).
 
 ## Errors
 

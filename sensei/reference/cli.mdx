@@ -56,7 +56,7 @@ pip install --upgrade senselab-sensei
 
 </CodeGroup>
 
-If you installed with the one-line installer from the dashboard, running that line again updates it too. Version 0.2.0 adds `sensei batch`, `sensei settings`, `sensei secrets`, `sensei model`, `sensei eval`, `sensei update` and `sensei --version`. Version 0.3.0 adds `sensei say`.
+If you installed with the one-line installer from the dashboard, running that line again updates it too. Version 0.2.0 adds `sensei batch`, `sensei settings`, `sensei secrets`, `sensei model`, `sensei eval`, `sensei update` and `sensei --version`. Version 0.3.0 adds `sensei say`. Version 0.5.0 adds `--here`, `sensei folder`, `sensei apply` and `sensei continue`. Version 0.6.1 adds `sensei follow`, `--test-minutes`, and `--browser` with `--repo`, `--pr` and `--here`.
 
 ## Configuration
 
@@ -87,7 +87,7 @@ sensei run TARGET [options]
 | `--ref REF` | Branch or commit to start from. Defaults to this checkout's branch. |
 | `--tools a,b` | For a task: connected tools it may use |
 | `--ask-first a.b,c` | For a task: tool actions that wait for you |
-| `--browser` | For a task: a computer with a browser |
+| `--browser` | A computer with a browser: headless Chromium, no GPU. With `--repo`, `--pr` or `--here` the browser is put in the project's own computer, so Sensei can open the app it changed. See [A browser beside the code](/sensei/runs/repository-runs#a-browser-beside-the-code). |
 | `--no-save` | For a file: run it without saving it under its name |
 | `-n`, `--attempts N` | Independent attempts, 1 to 5. The best is kept. |
 | `--budget USD` | Spend ceiling for the run |
@@ -100,11 +100,18 @@ sensei run TARGET [options]
 | `--pr N` | Work on this open pull request |
 | `--from-failure CMD` | Run this command locally and attach its failure to the task |
 | `--test-command CMD` | Override the test command Sensei verifies with |
+| `--test-minutes N` | How long one run of the tests may take. The default is 10, and the most is 45. Give the run `--minutes` to match. |
+| `--here` | For a task: send this folder as it is, unpushed and uncommitted work included. The result is a patch, and nothing is pushed. See [Send a folder as it is](/sensei/runs/repository-runs#send-a-folder-as-it-is). |
+| `--folder PATH` | Like `--here`, for another folder |
+| `--include PATH` | With `--here`: send this path although it looks like a secret or is left out by name. Repeat for more. |
+| `--leave-out PATH` | With `--here`: do not send this path. Repeat for more. |
 | `--no-follow` | Start the run and print its id |
 | `-v`, `--verbose` | Show command output as it happens |
 | `--json` | Print the run as JSON. Implies `--no-follow`. |
 
-`--tools`, `--ask-first` and `--browser` cannot be combined with `--repo` or `--pr`.
+`--tools` and `--ask-first` cannot be combined with `--repo` or `--pr`.
+
+`--browser` with `--repo`, `--pr` or `--here`, and `--test-minutes`, are from version 0.6.1. In a checkout, `--browser` alone starts a task on a computer of its own, as before. Name the repository with `--repo`, or send the folder with `--here`, to get the browser beside the code.
 
 `--ask`, `--no-pr`, `--dry-run`, `--branch`, `--pr` and `--test-command` hold for a definition file and a saved agent from version 0.2.1. Before it they held for a task in words only, so update first: `sensei update`.
 
@@ -141,6 +148,13 @@ sensei pr NUMBER [TASK] [--repo REPO] [--ask] [--dry-run] [--budget USD] [--test
 
 Fixes an open pull request. Sensei reads the review and the failing checks, adds one commit to the pull request's branch and says what it did in a comment. Without `TASK` it fixes what the review and the failing checks say.
 
+### sensei folder, apply
+
+| Command | Does |
+| --- | --- |
+| `sensei folder [PATH] [--include PATH] [--leave-out PATH] [--json]` | Says what `sensei run "..." --here` would send from the folder and what it would leave out. Sends nothing. |
+| `sensei apply RUN [--folder PATH] [--check]` | Takes a run's change into the folder. The change is checked whole first, and nothing changes if it does not fit. `--check` says whether it fits and changes nothing. |
+
 ### sensei runs, logs, show
 
 | Command | Does |
@@ -161,12 +175,33 @@ A run id can be shortened. The first 8 characters are enough.
 | `sensei say RUN "TEXT"` | Tells a working run something. It reads it between two steps and goes on. From version 0.3.0. |
 | `sensei approve RUN` | Pushes the change a run is waiting with and opens the pull request |
 | `sensei resume RUN [-g TEXT]` | Starts another attempt on a waiting run, with your guidance |
+| `sensei continue RUN [--steps N] [--minutes N] [--budget USD] [-g TEXT]` | Goes on with a run that stopped at a limit, from where it stopped. The amounts are how much more the run gets. Only for a run with no repository. From version 0.5.0. |
 | `sensei cancel RUN` | Stops a run that is queued, waiting or running |
 | `sensei patch RUN` | Prints the run's change as a patch, for `git apply` |
 
 `answer`, `approve` and `resume` follow the run afterwards. Pass `--no-follow` to return at once. `say` returns at once; pass `--follow` to follow the run.
 
 `say` is for a run that is working. A waiting run is answered, and a finished one is started again; `say` says which. See [Work on a run together](/sensei/runs/together).
+
+### sensei follow
+
+```bash
+sensei follow RUN "FEEDBACK" [options]
+```
+
+Goes on from a finished run on a repository or a sent folder, with what you say of what it handed back. It is a new run with a budget of its own. It starts from the commit the earlier run started from, with that run's change already in place, and hands back the whole change. See [Go on from a finished run](/sensei/runs/review#go-on-from-a-finished-run). From version 0.6.1.
+
+| Option | Meaning |
+| --- | --- |
+| `-n`, `--attempts N` | Independent attempts, 1 to 5. The best is kept. |
+| `--budget USD` | Spend ceiling for the new run |
+| `--minutes N` | Time ceiling for the new run |
+| `--steps N` | Step ceiling for each attempt |
+| `--folder PATH` | For a run on a sent folder: where the folder is. Defaults to the folder you are in. |
+| `--include PATH`, `--leave-out PATH` | For a run on a sent folder, as for `sensei run --here` |
+| `--no-follow` | Start the run and print its id |
+| `-v`, `--verbose` | Show command output as it happens |
+| `--json` | Print the run as JSON. Implies `--no-follow`. |
 
 ### sensei outcome
 
@@ -175,6 +210,8 @@ sensei outcome RUN right|wrong [--note TEXT] [--step ID]
 ```
 
 Says how a finished run turned out. `--step` names the step that was wrong on a run with steps.
+
+The note of a run marked `wrong` is kept as you wrote it, up to 2,000 characters, and given to later runs of the same agent, repository or folder. See [Say how it turned out](/sensei/runs/review#say-how-it-turned-out).
 
 ## Agents
 
